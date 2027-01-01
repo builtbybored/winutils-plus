@@ -243,4 +243,7 @@
   <data name="MoreJobs" xml:space="preserve">
     <value>and {0} more</value>
   </data>
+  <data name="ResultFolderName" xml:space="preserve">
+    <value>Converted to {0}</value>
+  </data>
 </root>

@@ -10,7 +10,7 @@ public enum ImageTarget
     Pdf,
 }
 
-/// <summary>Turns a JPG, PNG, WebP or HEIC photo into another format and saves it beside the original.</summary>
+/// <summary>Turns a JPG, PNG, WebP or HEIC photo into another format and saves it as a new file.</summary>
 public static class ImageConverter
 {
     private const uint Quality = 92;
@@ -18,9 +18,10 @@ public static class ImageConverter
     private const int DiskFull = unchecked((int)0x80070070);
     private const double LongSideOfA4InInches = 11.69;
 
+    /// <param name="folder">Where to save, or null for beside the original.</param>
     /// <returns>The full path of the new file.</returns>
     /// <exception cref="JobException">The file can't be converted. The exception says why.</exception>
-    public static string Convert(string path, ImageTarget target, CancellationToken cancel)
+    public static string Convert(string path, ImageTarget target, CancellationToken cancel, ResultFolder? folder = null)
     {
         cancel.ThrowIfCancellationRequested();
         try
@@ -28,7 +29,7 @@ public static class ImageConverter
             using MagickImage image = Read(path, target, cancel);
             Prepare(image, target);
             cancel.ThrowIfCancellationRequested();
-            return Save(image, path, target, cancel);
+            return Save(image, path, target, folder, cancel);
         }
         catch (MagickException) when (cancel.IsCancellationRequested)
         {
@@ -157,13 +158,14 @@ public static class ImageConverter
         }
     }
 
-    private static string Save(MagickImage image, string path, ImageTarget target, CancellationToken cancel)
+    private static string Save(
+        MagickImage image, string path, ImageTarget target, ResultFolder? folder, CancellationToken cancel)
     {
-        string folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
         string name = Path.GetFileNameWithoutExtension(path);
         try
         {
-            return SafeFileWriter.Save(folder, name, ExtensionOf(target), stream => image.Write(stream, FormatOf(target)), cancel);
+            string destination = folder?.Open() ?? Path.GetDirectoryName(Path.GetFullPath(path))!;
+            return SafeFileWriter.Save(destination, name, ExtensionOf(target), stream => image.Write(stream, FormatOf(target)), cancel);
         }
         catch (IOException error) when (error.HResult == DiskFull)
         {
@@ -172,6 +174,10 @@ public static class ImageConverter
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             throw new JobException(JobProblem.CannotSave, error);
+        }
+        finally
+        {
+            folder?.RemoveIfEmpty();
         }
     }
 

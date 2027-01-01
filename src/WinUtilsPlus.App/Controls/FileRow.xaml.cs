@@ -1,8 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Windows.Storage;
-using Windows.System;
 using WinUtilsPlus.Core;
 
 namespace WinUtilsPlus.App.Controls;
@@ -80,21 +78,9 @@ public sealed partial class FileRow : UserControl
 
     private async void OnShowResult(object sender, RoutedEventArgs args)
     {
-        if (Status.Job?.ResultPath is not string path)
+        if (Status.Job?.ResultPath is string path)
         {
-            return;
+            await ResultViewer.ShowFileAsync(path);
         }
-
-        FolderLauncherOptions options = new();
-        try
-        {
-            options.ItemsToSelect.Add(await StorageFile.GetFileFromPathAsync(path));
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            // The result was moved or deleted since, so open its folder with nothing selected.
-        }
-
-        await Launcher.LaunchFolderPathAsync(Path.GetDirectoryName(path)!, options);
     }
 }

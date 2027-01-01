@@ -97,10 +97,20 @@ public sealed partial class ConvertPage : Page
     {
         ImageTarget target = Enum.Parse<ImageTarget>((string)Format.Tag);
         string name = TargetName;
+        SelectedFile[] files = [.. Workspace.Files.Items.Where(NeedsWork)];
+        if (files.Length == 0)
+        {
+            return;
+        }
+
+        // Several results go into one new folder beside the first file.
+        ResultFolder? folder = files.Length > 1
+            ? new ResultFolder(Path.GetDirectoryName(files[0].FullPath) ?? files[0].FullPath, Text.Format("ResultFolderName", name))
+            : null;
         Job[] jobs =
         [
-            .. Workspace.Files.Items.Where(NeedsWork).Select(file =>
-                new Job(file, name, cancel => ImageConverter.Convert(file.FullPath, target, cancel))),
+            .. files.Select(file =>
+                new Job(file, name, cancel => ImageConverter.Convert(file.FullPath, target, cancel, folder))),
         ];
 
         CancelButton.IsEnabled = true;
@@ -112,6 +122,13 @@ public sealed partial class ConvertPage : Page
         if (IsLoaded)
         {
             FrameworkElementAutomationPeer.FromElement(Summary)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        }
+
+        if (!Workspace.Jobs.WasCancelled && jobs.FirstOrDefault(job => job.State == JobState.Done)?.ResultPath is string result)
+        {
+            await (folder is null
+                ? ResultViewer.ShowFileAsync(result)
+                : ResultViewer.ShowFolderAsync(Path.GetDirectoryName(result)!));
         }
     }
 

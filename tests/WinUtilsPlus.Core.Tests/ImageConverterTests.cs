@@ -33,6 +33,53 @@ public class ImageConverterTests
     }
 
     [TestMethod]
+    public void Several_results_share_one_new_folder_and_keep_every_file()
+    {
+        using TemporaryFolder folder = new();
+        using TemporaryFolder other = new();
+        Directory.CreateDirectory(folder.PathOf("Results"));
+        ResultFolder results = new(folder.FullPath, "Results");
+
+        string first = ImageConverter.Convert(
+            WriteImage(folder, "photo.png", MagickColors.Orange), ImageTarget.Jpg, CancellationToken.None, results);
+        string second = ImageConverter.Convert(
+            WriteImage(other, "photo.png", MagickColors.Teal), ImageTarget.Jpg, CancellationToken.None, results);
+
+        Assert.AreEqual(folder.PathOf(@"Results (2)\photo.jpg"), first);
+        Assert.AreEqual(folder.PathOf(@"Results (2)\photo (2).jpg"), second);
+        Assert.IsEmpty(Directory.GetFileSystemEntries(folder.PathOf("Results")));
+    }
+
+    [TestMethod]
+    public void No_empty_folder_is_left_when_nothing_is_saved()
+    {
+        using TemporaryFolder folder = new();
+        string damaged = folder.PathOf("damaged.png");
+        File.WriteAllBytes(damaged, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3]);
+        ResultFolder results = new(folder.FullPath, "Results");
+        Assert.ThrowsExactly<JobException>(
+            () => ImageConverter.Convert(damaged, ImageTarget.Jpg, CancellationToken.None, results));
+        Assert.IsFalse(Directory.Exists(folder.PathOf("Results")));
+
+        results.Open();
+        results.RemoveIfEmpty();
+        Assert.IsFalse(Directory.Exists(folder.PathOf("Results")));
+    }
+
+    [TestMethod]
+    public void A_folder_with_something_in_it_is_never_removed()
+    {
+        using TemporaryFolder folder = new();
+        ResultFolder results = new(folder.FullPath, "Results");
+        string file = Path.Combine(results.Open(), "keep.txt");
+        File.WriteAllText(file, "keep");
+
+        results.RemoveIfEmpty();
+
+        Assert.IsTrue(File.Exists(file));
+    }
+
+    [TestMethod]
     public void Makes_a_pdf()
     {
         using TemporaryFolder folder = new();

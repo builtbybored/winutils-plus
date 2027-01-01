@@ -17,6 +17,9 @@ public sealed class JobQueue
 
     public bool IsRunning => _cancel is not null;
 
+    /// <summary>Whether the latest batch was stopped with <see cref="Cancel"/>.</summary>
+    public bool WasCancelled { get; private set; }
+
     /// <summary>The jobs started together most recently.</summary>
     public IReadOnlyList<Job> Batch => _batch;
 
@@ -44,6 +47,7 @@ public sealed class JobQueue
         _jobs.RemoveAll(old => batch.Exists(job => IsSameFile(job.File, old.File)));
         _jobs.AddRange(batch);
         _batch = batch;
+        WasCancelled = false;
         using CancellationTokenSource cancel = new();
         _cancel = cancel;
         foreach (Job job in batch)
@@ -72,6 +76,7 @@ public sealed class JobQueue
     /// <summary>Stops the current job and every waiting one. Finished results are kept.</summary>
     public void Cancel()
     {
+        WasCancelled = IsRunning;
         _cancel?.Cancel();
         foreach (Job job in _batch.Where(job => job.State == JobState.Waiting))
         {
