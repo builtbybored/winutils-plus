@@ -39,7 +39,7 @@
                 </Grid.ColumnDefinitions>
                 <FontIcon FontSize="16" Glyph="{x:Bind Glyph}" Style="{StaticResource AccentIcon}" />
                 <TextBlock Grid.Column="1" Style="{StaticResource BodyText}" Text="{x:Bind DisplayName}" />
-                <TextBlock Grid.Column="2" Style="{StaticResource SecondaryText}" Text="{x:Bind SectionName}" />
+                <TextBlock Grid.Column="2" Style="{StaticResource SecondaryText}" Text="{x:Bind Place}" />
               </Grid>
             </DataTemplate>
           </AutoSuggestBox.ItemTemplate>
@@ -62,13 +62,13 @@
         <Grid.Resources>
           <Style x:Key="SectionItem" BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
             <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="MinHeight" Value="56" />
-            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="MinHeight" Value="48" />
+            <Setter Property="Padding" Value="4,2" />
             <Setter Property="Foreground" Value="{ThemeResource SecondaryTextBrush}" />
           </Style>
           <DataTemplate x:Key="SectionTemplate" x:DataType="tools:SectionInfo">
-            <StackPanel VerticalAlignment="Center" Spacing="5">
-              <FontIcon FontSize="20" Glyph="{x:Bind Glyph}" />
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <FontIcon FontSize="18" Glyph="{x:Bind Glyph}" />
               <TextBlock HorizontalAlignment="Center" FontSize="13" Text="{x:Bind Label}" />
             </StackPanel>
           </DataTemplate>
@@ -76,7 +76,7 @@
         <ListView
           x:Name="SectionBar"
           x:Uid="SectionBar"
-          MinWidth="80"
+          MinWidth="96"
           Padding="4,8"
           ItemContainerStyle="{StaticResource SectionItem}"
           ItemTemplate="{StaticResource SectionTemplate}"

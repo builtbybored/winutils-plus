@@ -1,0 +1,42 @@
+<Page
+  x:Class="WinUtilsPlus.App.Pages.CompressPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:WinUtilsPlus.App.Controls"
+  NavigationCacheMode="Required">
+  <controls:FileToolView x:Name="View">
+    <controls:FileToolView.Options>
+      <StackPanel Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock x:Uid="CompressHow" Style="{StaticResource SecondaryText}" />
+          <TextBlock
+            x:Name="Hint"
+            AutomationProperties.LiveSetting="Polite"
+            Foreground="{ThemeResource AccentTextBrush}"
+            Style="{StaticResource SecondaryText}" />
+        </StackPanel>
+        <StackPanel x:Name="Choices" Orientation="Horizontal" Spacing="6">
+          <RadioButton
+            x:Uid="CompressBest"
+            Checked="OnLevelChecked"
+            GroupName="Level"
+            Style="{StaticResource WideChoiceButton}"
+            Tag="Best" />
+          <RadioButton
+            x:Name="BalancedChoice"
+            x:Uid="CompressBalanced"
+            Checked="OnLevelChecked"
+            GroupName="Level"
+            Style="{StaticResource WideChoiceButton}"
+            Tag="Balanced" />
+          <RadioButton
+            x:Uid="CompressSmallest"
+            Checked="OnLevelChecked"
+            GroupName="Level"
+            Style="{StaticResource WideChoiceButton}"
+            Tag="Smallest" />
+        </StackPanel>
+      </StackPanel>
+    </controls:FileToolView.Options>
+  </controls:FileToolView>
+</Page>

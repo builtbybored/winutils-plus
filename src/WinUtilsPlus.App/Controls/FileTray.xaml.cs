@@ -19,8 +19,15 @@ public sealed partial class FileTray : UserControl
         Refresh();
     }
 
-    /// <summary>Whether each file also shows how its job is going.</summary>
-    public bool ShowsJobs { get; set; }
+    /// <summary>The tool whose jobs show beside the files, if any.</summary>
+    public string? Tool { get; set; }
+
+    /// <summary>How much room the drop area takes while there are no files.</summary>
+    public double EmptyHeight
+    {
+        get => EmptyView.Height;
+        set => EmptyView.Height = Math.Max(value, EmptyView.MinHeight);
+    }
 
     public static string GlyphFor(FileKind kind)
     {
@@ -94,7 +101,7 @@ public sealed partial class FileTray : UserControl
 
     private void OnRowPrepared(ItemsRepeater sender, ItemsRepeaterElementPreparedEventArgs args)
     {
-        ((FileRow)args.Element).ShowsJob = ShowsJobs;
+        ((FileRow)args.Element).Tool = Tool;
     }
 
     private void OnRemove(object? sender, EventArgs args)

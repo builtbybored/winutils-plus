@@ -11,8 +11,8 @@ public sealed partial class FileRow : UserControl
     public static readonly DependencyProperty FileProperty = DependencyProperty.Register(
         nameof(File), typeof(SelectedFile), typeof(FileRow), new PropertyMetadata(null, OnChanged));
 
-    public static readonly DependencyProperty ShowsJobProperty = DependencyProperty.Register(
-        nameof(ShowsJob), typeof(bool), typeof(FileRow), new PropertyMetadata(false, OnChanged));
+    public static readonly DependencyProperty ToolProperty = DependencyProperty.Register(
+        nameof(Tool), typeof(string), typeof(FileRow), new PropertyMetadata(null, OnChanged));
 
     public FileRow()
     {
@@ -27,10 +27,11 @@ public sealed partial class FileRow : UserControl
         set => SetValue(FileProperty, value);
     }
 
-    public bool ShowsJob
+    /// <summary>The tool whose job shows here, if any.</summary>
+    public string? Tool
     {
-        get => (bool)GetValue(ShowsJobProperty);
-        set => SetValue(ShowsJobProperty, value);
+        get => (string?)GetValue(ToolProperty);
+        set => SetValue(ToolProperty, value);
     }
 
     private static void OnChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -61,7 +62,7 @@ public sealed partial class FileRow : UserControl
             return;
         }
 
-        Job? job = ShowsJob ? Workspace.Jobs.Find(file) : null;
+        Job? job = Workspace.Jobs.Find(file) is Job latest && latest.Tool == Tool ? latest : null;
         Status.Job = job;
         Status.Refresh();
         Size.Text = FileTray.DetailFor(file.Size, file.Kind);

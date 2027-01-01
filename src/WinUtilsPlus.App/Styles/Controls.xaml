@@ -132,6 +132,33 @@
     <Setter Property="Padding" Value="16,0" />
   </Style>
 
+  <!-- Typing on paper looks the same as the saved text: Arial has the shape of the built-in PDF font. -->
+  <Style x:Key="PaperText" TargetType="TextBox">
+    <Setter Property="AcceptsReturn" Value="True" />
+    <Setter Property="FontFamily" Value="Arial" />
+    <Setter Property="IsSpellCheckEnabled" Value="False" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinWidth" Value="8" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Grid Background="Transparent">
+            <ScrollViewer
+              x:Name="ContentElement"
+              AutomationProperties.AccessibilityView="Raw"
+              HorizontalScrollBarVisibility="Hidden"
+              HorizontalScrollMode="Disabled"
+              IsTabStop="False"
+              VerticalScrollBarVisibility="Hidden"
+              VerticalScrollMode="Disabled"
+              ZoomMode="Disabled" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style x:Key="Card" TargetType="Border">
     <Setter Property="Background" Value="{ThemeResource CardBrush}" />
     <Setter Property="BorderBrush" Value="{ThemeResource LineBrush}" />

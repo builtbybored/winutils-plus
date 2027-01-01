@@ -1,9 +1,12 @@
+using System.Globalization;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.Graphics;
+using WinUtilsPlus.App.Launching;
 using WinUtilsPlus.App.Pages;
 using WinUtilsPlus.App.Tools;
 using WinUtilsPlus.Core;
@@ -17,6 +20,10 @@ public sealed partial class MainWindow : Window
     private const int MinWidth = 860;
     private const int MinHeight = 660;
 
+    private static readonly TimeSpan TimeForMoreFiles = TimeSpan.FromMilliseconds(400);
+
+    private readonly DispatcherQueueTimer _wait;
+    private LaunchRequest? _request;
     private bool _showingPage;
 
     public MainWindow()
@@ -31,6 +38,62 @@ public sealed partial class MainWindow : Window
         Workspace.SettingsChanged += (_, _) => ApplyTheme();
         ApplyTheme();
         PageFrame.Navigate(typeof(HomePage));
+        _wait = DispatcherQueue.CreateTimer();
+        _wait.Interval = TimeForMoreFiles;
+        _wait.IsRepeating = false;
+        _wait.Tick += (_, _) => Answer();
+    }
+
+    /// <summary>Does what the app was started for. Starts for the same action on other files are put together first.</summary>
+    public void Receive(LaunchRequest request)
+    {
+        if (_request is not null && !_request.CanJoin(request))
+        {
+            Answer();
+        }
+
+        _request = _request is null ? request : _request with { Files = [.. _request.Files, .. request.Files] };
+        _wait.Start();
+    }
+
+    private async void Answer()
+    {
+        _wait.Stop();
+        if (_request is not LaunchRequest request)
+        {
+            return;
+        }
+
+        _request = null;
+        Activate();
+        SingleInstance.BringToFront(WinRT.Interop.WindowNative.GetWindowHandle(this));
+        if (request.Files.Count == 0)
+        {
+            return;
+        }
+
+        // Windows starts the app for each file in no clear order.
+        SelectedFile[] files = await Task.Run(() => request.Files
+            .Order(StringComparer.Create(CultureInfo.CurrentCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering))
+            .Select(SelectedFile.Read)
+            .ToArray());
+
+        // Work on just these files, unless that would disturb something that isn't finished.
+        bool isBusy = Workspace.Jobs.IsRunning || Workspace.HasUnsavedPages;
+        if (!isBusy)
+        {
+            Workspace.Files.Clear();
+        }
+
+        Workspace.Files.Add(files);
+        if (ToolCatalog.All.FirstOrDefault(tool => tool.Id == request.Tool) is not ToolInfo tool)
+        {
+            PageFrame.Navigate(typeof(HomePage));
+            return;
+        }
+
+        Open(tool);
+        (PageFrame.Content as IQuickTool)?.Use(request.Choice, request.StartsNow && !isBusy);
     }
 
     private void ApplyTheme()
@@ -84,7 +147,7 @@ public sealed partial class MainWindow : Window
         bool hasList = tool is not null && ToolCatalog.In(section).Count > 1;
         ToolPane.Visibility = hasList ? Visibility.Visible : Visibility.Collapsed;
         AppTitleBar.IsBackButtonEnabled = PageFrame.CanGoBack;
-        Jobs.IsToolOpen = args.SourcePageType == typeof(ConvertPage);
+        Jobs.OpenTool = tool?.Id;
     }
 
     private void Open(ToolInfo tool)
@@ -94,7 +157,7 @@ public sealed partial class MainWindow : Window
 
     private void OnOpenJobs(object? sender, EventArgs args)
     {
-        Open(ToolCatalog.All.Single(tool => tool.Page == typeof(ConvertPage)));
+        Open(ToolCatalog.All.Single(tool => tool.Id == Workspace.Jobs.Tool));
     }
 
     /// <summary>Stops a running job cleanly first, so no half-written file is left behind.</summary>

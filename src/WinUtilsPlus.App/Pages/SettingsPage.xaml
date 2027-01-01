@@ -108,6 +108,28 @@
             </Grid>
           </StackPanel>
         </Border>
+
+        <TextBlock x:Uid="SettingsExplorer" Margin="0,28,0,12" Style="{StaticResource SectionTitle}" />
+        <Border Style="{StaticResource Card}">
+          <Grid BorderThickness="0" Style="{StaticResource CardLine}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <TextBlock x:Name="MenuLabel" x:Uid="SettingsMenu" Style="{StaticResource BodyText}" />
+              <TextBlock x:Uid="SettingsMenuHint" Style="{StaticResource SecondaryText}" />
+            </StackPanel>
+            <ToggleSwitch
+              x:Name="MenuSwitch"
+              Grid.Column="1"
+              MinWidth="0"
+              AutomationProperties.LabeledBy="{x:Bind MenuLabel}"
+              OffContent=""
+              OnContent=""
+              Toggled="OnMenuToggled" />
+          </Grid>
+        </Border>
       </StackPanel>
     </Grid>
   </ScrollViewer>

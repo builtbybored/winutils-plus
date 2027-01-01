@@ -16,6 +16,9 @@ internal static class Workspace
 
     public static AppSettings Settings { get; private set; } = Store.Load();
 
+    /// <summary>Whether someone is putting a PDF together that isn't saved yet.</summary>
+    public static bool HasUnsavedPages { get; set; }
+
     public static void Change(AppSettings settings)
     {
         Settings = settings;
