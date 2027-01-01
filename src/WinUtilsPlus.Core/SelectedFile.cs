@@ -48,8 +48,9 @@ public sealed record SelectedFile(string FullPath, string Name, long? Size, File
             ".pdf" => FileKind.Pdf,
             ".mp4" or ".mov" or ".mkv" or ".avi" or ".webm" or ".wmv" or ".m4v" => FileKind.Video,
             ".mp3" or ".wav" or ".m4a" or ".aac" or ".flac" or ".ogg" or ".wma" => FileKind.Audio,
-            ".doc" or ".docx" or ".xls" or ".xlsx" or ".ppt" or ".pptx" or ".txt" => FileKind.Document,
-            _ => Formats.FromName(name) is null ? FileKind.Other : FileKind.Image,
+            _ => Formats.FromName(name) is not FileFormat format ? FileKind.Other
+                : format.Group == FormatGroup.Documents ? FileKind.Document
+                : FileKind.Image,
         };
     }
 }

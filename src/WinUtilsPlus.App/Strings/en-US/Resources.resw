@@ -376,7 +376,7 @@
     <value>Metadata</value>
   </data>
   <data name="WordsConvert" xml:space="preserve">
-    <value>change format jpg png pdf heic webp photo picture video audio</value>
+    <value>change format jpg png pdf heic webp word docx excel xlsx csv powerpoint pptx text photo picture document video audio</value>
   </data>
   <data name="WordsCompress" xml:space="preserve">
     <value>smaller shrink reduce size limit email upload photo picture pdf video</value>
@@ -683,5 +683,68 @@
   </data>
   <data name="CompressUnit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>KB or MB</value>
+  </data>
+  <data name="PageWord" xml:space="preserve">
+    <value>page</value>
+  </data>
+  <data name="MenuToWord" xml:space="preserve">
+    <value>Convert to Word</value>
+  </data>
+  <data name="HintNeedsOffice" xml:space="preserve">
+    <value>Some formats need Microsoft Office</value>
+  </data>
+  <data name="HintPdfToWord" xml:space="preserve">
+    <value>Best for PDFs that are mostly text</value>
+  </data>
+  <data name="ProblemNeedsOffice" xml:space="preserve">
+    <value>This needs Microsoft Office on this PC.</value>
+  </data>
+  <data name="ProblemOfficeFailed" xml:space="preserve">
+    <value>Office can't open or convert this file. It may be damaged or have a password.</value>
+  </data>
+  <data name="ProblemNoText" xml:space="preserve">
+    <value>This PDF is made of pictures, so there is no text to save.</value>
+  </data>
+  <data name="ProblemTooLarge" xml:space="preserve">
+    <value>Too many rows or columns for this format.</value>
+  </data>
+  <data name="FormatDocx" xml:space="preserve">
+    <value>Word document</value>
+  </data>
+  <data name="FormatDoc" xml:space="preserve">
+    <value>Older Word document</value>
+  </data>
+  <data name="FormatOdt" xml:space="preserve">
+    <value>LibreOffice document</value>
+  </data>
+  <data name="FormatRtf" xml:space="preserve">
+    <value>Rich text</value>
+  </data>
+  <data name="FormatTxt" xml:space="preserve">
+    <value>Plain text</value>
+  </data>
+  <data name="FormatHtml" xml:space="preserve">
+    <value>Web page</value>
+  </data>
+  <data name="FormatPptx" xml:space="preserve">
+    <value>PowerPoint slides</value>
+  </data>
+  <data name="FormatPpt" xml:space="preserve">
+    <value>Older PowerPoint slides</value>
+  </data>
+  <data name="FormatOdp" xml:space="preserve">
+    <value>LibreOffice slides</value>
+  </data>
+  <data name="FormatXlsx" xml:space="preserve">
+    <value>Excel spreadsheet</value>
+  </data>
+  <data name="FormatXls" xml:space="preserve">
+    <value>Older Excel spreadsheet</value>
+  </data>
+  <data name="FormatOds" xml:space="preserve">
+    <value>LibreOffice spreadsheet</value>
+  </data>
+  <data name="FormatCsv" xml:space="preserve">
+    <value>Table as plain text</value>
   </data>
 </root>

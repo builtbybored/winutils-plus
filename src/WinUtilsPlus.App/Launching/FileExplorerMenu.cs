@@ -48,16 +48,33 @@ internal static partial class FileExplorerMenu
     {
         MenuEntry toJpg = new(Text.Get("MenuToJpg"), LaunchRequest.Arguments("Convert", "Jpg", startsNow: true));
         MenuEntry toPdf = new(Text.Get("MenuToPdf"), LaunchRequest.Arguments("Convert", "Pdf", startsNow: true));
+        MenuEntry toWord = new(Text.Get("MenuToWord"), LaunchRequest.Arguments("Convert", "Docx", startsNow: true));
         MenuEntry toOther = new(Text.Get("MenuToOther"), LaunchRequest.Arguments("Convert"));
         MenuEntry compress = new(Text.Get("MenuCompress"), LaunchRequest.Arguments("Compress", startsNow: true));
         MenuEntry edit = new(Text.Get("MenuEditPdf"), LaunchRequest.Arguments("EditPdf"));
         MenuEntry open = new(Text.Get("MenuOpen"), LaunchRequest.Arguments(), HasLineAbove: true);
 
-        List<FileMenu> menus = [new("Pdf", Formats.Pdf.Extensions, [edit, compress, open])];
+        RouteMap map = FileConverter.Default.Map;
+        bool Can(FileFormat from, FileFormat to)
+        {
+            return map.Find(from, to)?.All(step => step.Converter.IsAvailable) == true;
+        }
+
+        List<FileMenu> menus =
+        [
+            new("Pdf", Formats.Pdf.Extensions, Can(Formats.Pdf, Formats.Docx)
+                ? [edit, compress, toWord, toOther, open]
+                : [edit, compress, toOther, open]),
+        ];
         foreach (FileFormat format in Formats.All.Where(format => format != Formats.Pdf))
         {
+            if (!Can(format, Formats.Pdf))
+            {
+                continue;
+            }
+
             List<MenuEntry> entries = [toPdf, toOther, open];
-            if (format != Formats.Jpg)
+            if (format != Formats.Jpg && format.Group != FormatGroup.Documents)
             {
                 entries.Insert(0, toJpg);
             }

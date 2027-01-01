@@ -51,6 +51,12 @@ public sealed class PictureConverter : Converter
 
     public override IReadOnlyCollection<FileFormat> Writes => Written.Keys;
 
+    public override bool CanFollow(Converter before)
+    {
+        // Every picture format is one step away, so a longer way only loses quality.
+        return false;
+    }
+
     internal override JobNote Convert(string source, FileFormat from, FileFormat to, Stream result, CancellationToken cancel)
     {
         EventHandler<ProgressEventArgs> stop = (_, args) => args.Cancel = cancel.IsCancellationRequested;

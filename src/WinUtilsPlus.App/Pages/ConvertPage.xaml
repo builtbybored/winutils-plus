@@ -4,7 +4,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:controls="using:WinUtilsPlus.App.Controls"
   NavigationCacheMode="Required">
-  <controls:FileToolView x:Name="View">
+  <controls:FileToolView x:Name="View" Loaded="OnLoaded" Unloaded="OnUnloaded">
     <controls:FileToolView.Options>
       <StackPanel Spacing="8">
         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -17,22 +17,22 @@
         </StackPanel>
         <StackPanel x:Name="Choices" Orientation="Horizontal" Spacing="6">
           <RadioButton
-            x:Name="JpgChoice"
+            x:Name="FirstChoice"
             Checked="OnFormatChecked"
             GroupName="Format"
             Style="{StaticResource ChoiceButton}" />
           <RadioButton
-            x:Name="PngChoice"
+            x:Name="SecondChoice"
             Checked="OnFormatChecked"
             GroupName="Format"
             Style="{StaticResource ChoiceButton}" />
           <RadioButton
-            x:Name="WebPChoice"
+            x:Name="ThirdChoice"
             Checked="OnFormatChecked"
             GroupName="Format"
             Style="{StaticResource ChoiceButton}" />
           <RadioButton
-            x:Name="PdfChoice"
+            x:Name="FourthChoice"
             Checked="OnFormatChecked"
             GroupName="Format"
             Style="{StaticResource ChoiceButton}" />

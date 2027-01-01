@@ -53,6 +53,23 @@ public class RouteMapTests
         Assert.HasCount(20, map.TargetsFor([photo]));
         CollectionAssert.DoesNotContain(map.TargetsFor([jpg]).ToArray(), Formats.Jpg);
         CollectionAssert.Contains(map.TargetsFor([jpg, photo]).ToArray(), Formats.Jpg);
-        Assert.HasCount(20, map.TargetsFor([]));
+        CollectionAssert.Contains(map.TargetsFor([]).ToArray(), Formats.Docx);
+    }
+
+    [TestMethod]
+    [DataRow("a.jpg", "b.png", "Jpg Png WebP", "Docx Txt")]
+    [DataRow("a.docx", "b.docx", "Pdf Txt Odt Jpg", "Docx WebP Xlsx Pptx")]
+    [DataRow("a.docx", "b.jpg", "Pdf Jpg Png", "WebP Odt")]
+    [DataRow("a.pdf", "b.pdf", "Docx Jpg Png Txt", "Pdf WebP Xlsx Pptx Html")]
+    [DataRow("a.pptx", "b.ppt", "Pdf Pptx Ppt Odp Jpg", "Docx Xlsx")]
+    [DataRow("a.xlsx", "b.csv", "Pdf Xlsx Csv Ods", "Docx Jpg")]
+    [DataRow("a.xlsx", "b.mp3", "Pdf Csv", "Xlsx Jpg")]
+    public void Offers_only_what_these_files_can_become(string first, string second, string offered, string hidden)
+    {
+        string[] targets = [.. FileConverter.Default.Map
+            .TargetsFor([new(first, first, 1, FileKind.Other), new(second, second, 1, FileKind.Other)]).Select(format => format.Id)];
+
+        CollectionAssert.IsSubsetOf(offered.Split(' '), targets);
+        Assert.IsEmpty(targets.Intersect(hidden.Split(' ')));
     }
 }

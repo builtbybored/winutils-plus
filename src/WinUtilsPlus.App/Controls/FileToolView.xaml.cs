@@ -75,7 +75,7 @@ public sealed partial class FileToolView : UserControl
         CancelButton.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
         RunButton.IsEnabled = !isAnyRunning && Files.Items.Any(NeedsWork);
         OptionsHost.IsEnabled = !running;
-        Summary.Text = running || (Files.Items.Count > 0 && Workspace.Jobs.Tool == _tool.Id)
+        Summary.Text = running || (Workspace.Jobs.Tool == _tool.Id && Files.Items.Any(file => Workspace.Jobs.Find(file, _tool.Id) is not null))
             ? JobText.Summary(Workspace.Jobs)
             : "";
     }
@@ -120,7 +120,7 @@ public sealed partial class FileToolView : UserControl
             return true;
         }
 
-        if (job.Problem is JobProblem.NotSupported or JobProblem.Damaged or JobProblem.CannotCompress or JobProblem.Protected)
+        if (job.Problem is JobProblem.NotSupported or JobProblem.Damaged or JobProblem.CannotCompress or JobProblem.Protected or JobProblem.OfficeFailed)
         {
             return false;
         }
@@ -128,7 +128,7 @@ public sealed partial class FileToolView : UserControl
         return job.Target != Target() || job.State switch
         {
             JobState.Skipped => false,
-            JobState.Failed when job.Problem == JobProblem.CannotReachSize => false,
+            JobState.Failed when job.Problem is JobProblem.CannotReachSize or JobProblem.NoText or JobProblem.TooLarge => false,
             JobState.Done => !File.Exists(job.ResultPath),
             _ => true,
         };

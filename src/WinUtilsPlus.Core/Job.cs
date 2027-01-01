@@ -27,6 +27,10 @@ public enum JobProblem
     AlreadySmall,
     AlreadyFits,
     CannotReachSize,
+    NeedsOffice,
+    OfficeFailed,
+    NoText,
+    TooLarge,
     Unknown,
 }
 
@@ -39,7 +43,8 @@ public enum JobNote
 }
 
 /// <param name="Size">The size of the result in bytes, when that is what the tool is about.</param>
-public sealed record JobResult(string Path, JobNote Note = JobNote.None, long? Size = null);
+/// <param name="Files">How many files were saved. The path is that of the first.</param>
+public sealed record JobResult(string Path, JobNote Note = JobNote.None, long? Size = null, int Files = 1);
 
 /// <summary>Thrown by a tool to say why it can't finish a file.</summary>
 public sealed class JobException(JobProblem problem, Exception? cause = null) : Exception(problem.ToString(), cause)
@@ -71,6 +76,8 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
 
     public long? ResultSize { get; private set; }
 
+    public int ResultFiles { get; private set; }
+
     public bool IsFinished => State is not (JobState.Waiting or JobState.Running);
 
     internal void Cancel()
@@ -83,7 +90,7 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
         Set(JobState.Running);
         try
         {
-            (ResultPath, Note, ResultSize) = await Task.Run(() => work(cancel), cancel);
+            (ResultPath, Note, ResultSize, ResultFiles) = await Task.Run(() => work(cancel), cancel);
             Set(JobState.Done);
         }
         catch (OperationCanceledException)

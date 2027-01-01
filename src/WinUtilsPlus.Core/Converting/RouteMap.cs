@@ -22,14 +22,35 @@ public sealed class RouteMap(IReadOnlyList<Converter> converters)
         return [.. routes.Keys.Where(format => format != from).OrderBy(Position)];
     }
 
-    /// <summary>Everything that at least one of these files can become. Files with unknown names don't limit the list.</summary>
+    /// <summary>
+    /// What all of these files can become, or what any of them can when they have nothing in common. A file that
+    /// already has a format doesn't rule it out for the others. Files with unknown names don't limit the list.
+    /// </summary>
     public IReadOnlyList<FileFormat> TargetsFor(IEnumerable<SelectedFile> files)
     {
-        FileFormat[] known = [.. files.Select(file => Formats.FromName(file.Name)).OfType<FileFormat>().Distinct()];
-        IEnumerable<FileFormat> targets = known.Length == 0
-            ? converters.SelectMany(converter => converter.Writes)
-            : known.SelectMany(TargetsFor);
-        return [.. targets.Distinct().OrderBy(Position)];
+        FileFormat[] known = KnownIn(files);
+        if (known.Length == 0)
+        {
+            return [.. converters.SelectMany(converter => converter.Writes).Distinct().OrderBy(Position)];
+        }
+
+        FileFormat[] any = [.. known.SelectMany(TargetsFor).Distinct().OrderBy(Position)];
+        FileFormat[] all = [.. any.Where(target => known.All(format => format == target || Find(format, target) is not null))];
+        return all.Length > 0 ? all : any;
+    }
+
+    /// <summary>Whether this PC has what it takes to make this from at least one of the files.</summary>
+    public bool IsAvailable(IEnumerable<SelectedFile> files, FileFormat target)
+    {
+        FileFormat[] known = KnownIn(files);
+        return known.Length == 0
+            ? converters.Any(converter => converter.IsAvailable && converter.Writes.Contains(target))
+            : known.Any(format => format != target && Find(format, target)?.All(step => step.Converter.IsAvailable) == true);
+    }
+
+    private static FileFormat[] KnownIn(IEnumerable<SelectedFile> files)
+    {
+        return [.. files.Select(file => Formats.FromName(file.Name)).OfType<FileFormat>().Distinct()];
     }
 
     private static int Position(FileFormat format)
@@ -50,9 +71,10 @@ public sealed class RouteMap(IReadOnlyList<Converter> converters)
                 continue;
             }
 
-            foreach (Converter converter in converters.Where(converter => converter.Reads.Contains(current)))
+            Converter? before = routes[current].LastOrDefault()?.Converter;
+            foreach (Converter converter in converters.Where(converter => before is null || converter.CanFollow(before)))
             {
-                foreach (FileFormat target in converter.Writes)
+                foreach (FileFormat target in converter.WritesFrom(current))
                 {
                     if (routes.TryAdd(target, [.. routes[current], new RouteStep(converter, current, target)]))
                     {

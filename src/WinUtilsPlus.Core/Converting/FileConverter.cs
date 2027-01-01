@@ -1,3 +1,5 @@
+using WinUtilsPlus.Core.Converting.Office;
+
 namespace WinUtilsPlus.Core.Converting;
 
 /// <summary>Turns a file into another format and saves it as a new file.</summary>
@@ -6,15 +8,22 @@ public sealed class FileConverter(RouteMap map)
     // SVG has no fixed marker, so look far enough in to pass a long comment or header.
     private const int StartLength = 4096;
 
-    public static FileConverter Default { get; } = new(new RouteMap([new PictureConverter()]));
+    public static FileConverter Default { get; } = new(new RouteMap(
+        [new PictureConverter(), new PdfConverter(), new WordConverter(), new PowerPointConverter(), new ExcelConverter()]));
 
     public RouteMap Map { get; } = map;
 
     /// <param name="folder">Where to save, or null for beside the original.</param>
+    /// <param name="parts">How to save when one file becomes several.</param>
     /// <exception cref="JobException">The file can't be converted. The exception says why.</exception>
-    public JobResult Convert(string path, FileFormat target, CancellationToken cancel, ResultFolder? folder = null)
+    public JobResult Convert(string path, FileFormat target, CancellationToken cancel, ResultFolder? folder = null, PartNames? parts = null)
     {
         IReadOnlyList<RouteStep> route = FindRoute(path, target, cancel);
+        if (route[^1].Converter.MakesParts(target))
+        {
+            return ConvertToParts(route, path, cancel, folder, parts ?? new PartNames());
+        }
+
         return ResultFolder.Guard(folder, () =>
         {
             JobNote note = JobNote.None;
@@ -54,6 +63,63 @@ public sealed class FileConverter(RouteMap map)
         return Map.Find(format, target) ?? throw new JobException(JobProblem.NotSupported);
     }
 
+    private static JobResult ConvertToParts(
+        IReadOnlyList<RouteStep> route, string path, CancellationToken cancel, ResultFolder? folder, PartNames names)
+    {
+        JobResult? result = null;
+        WorkFolder.Use(work =>
+        {
+            RouteStep last = route[^1];
+            string source = path;
+            if (route.Count > 1)
+            {
+                source = Path.Combine(work, $"between{last.From.Extension}");
+                using FileStream stream = new(source, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+                _ = Follow([.. route.SkipLast(1)], path, stream, cancel);
+            }
+
+            IReadOnlyList<ResultPart> parts = last.Converter.ConvertToParts(source, last.From, last.To, work, cancel);
+            string beside = folder?.Parent ?? Path.GetDirectoryName(Path.GetFullPath(path))!;
+            ResultFolder place = parts.Count > 1 && names.Folder is not null && folder?.IsNew != true
+                ? new ResultFolder(beside, names.Folder)
+                : folder ?? new ResultFolder(beside);
+            result = ResultFolder.Guard(place, () => SaveAll(parts, path, last.To, place, names, cancel));
+        });
+        return result!;
+    }
+
+    private static JobResult SaveAll(
+        IReadOnlyList<ResultPart> parts, string path, FileFormat target, ResultFolder place, PartNames names, CancellationToken cancel)
+    {
+        List<string> saved = [];
+        try
+        {
+            string name = Path.GetFileNameWithoutExtension(path);
+            for (int i = 0; i < parts.Count; i++)
+            {
+                string part = string.Concat((parts[i].Name ?? $"{names.Page} {i + 1}").Split(Path.GetInvalidFileNameChars()));
+                saved.Add(SafeFileWriter.Save(
+                    place.Open(),
+                    parts.Count == 1 ? name : $"{name} {part}",
+                    target.Extension,
+                    stream =>
+                    {
+                        using FileStream made = File.OpenRead(parts[i].Path);
+                        made.CopyTo(stream);
+                    },
+                    cancel));
+            }
+
+            return new JobResult(saved[0], Files: saved.Count);
+        }
+        catch
+        {
+            // Half of the pages would look like all of them.
+            saved.ForEach(File.Delete);
+            throw;
+        }
+    }
+
     private static JobNote Follow(IReadOnlyList<RouteStep> route, string path, Stream result, CancellationToken cancel)
     {
         List<string> between = [];
@@ -81,6 +147,7 @@ public sealed class FileConverter(RouteMap map)
             between.ForEach(File.Delete);
         }
     }
+
     internal static FileStream Open(string path)
     {
         try
@@ -103,3 +170,8 @@ public sealed class FileConverter(RouteMap map)
         return first == JobNote.None ? second : first;
     }
 }
+
+/// <summary>What to call the files when one becomes several.</summary>
+/// <param name="Folder">The new folder they share, or null to save them beside the original.</param>
+/// <param name="Page">The word before a page number.</param>
+public sealed record PartNames(string? Folder = null, string Page = "page");
