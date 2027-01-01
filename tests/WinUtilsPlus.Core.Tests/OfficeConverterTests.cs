@@ -54,9 +54,35 @@ public class OfficeConverterTests
         using (ZipArchive zip = ZipFile.OpenRead(docx))
         {
             Assert.IsTrue(zip.Entries.Any(entry => entry.FullName.StartsWith("word/media/", StringComparison.Ordinal)));
+            using StreamReader links = new(zip.GetEntry("word/_rels/document.xml.rels")!.Open());
+            Assert.DoesNotContain("External", links.ReadToEnd());
         }
 
         StringAssert.Contains(File.ReadAllText(Convert(docx, Formats.Html)), "src=\"data:image/");
+    }
+
+    [TestMethod]
+    [Timeout(90_000)]
+    public void A_document_that_wants_to_fetch_something_does_not_wait_for_an_answer()
+    {
+        Need(new WordConverter());
+        using TemporaryFolder folder = new();
+        using (MagickImage picture = new(MagickColors.Orange, 60, 40))
+        {
+            picture.Write(folder.PathOf("cat.png"));
+        }
+
+        string page = folder.PathOf("page.html");
+        File.WriteAllText(page, "<html><body><p>Cats</p><img src=\"cat.png\"></body></html>");
+        string docx = Convert(page, Formats.Docx);
+        Change(docx, "word/document.xml", text => text.Replace("<a:blip ", "<a:blip r:link=\"rId99\" ", StringComparison.Ordinal));
+        Change(docx, "word/_rels/document.xml.rels", text => text.Replace(
+            "</Relationships>",
+            "<Relationship Id=\"rId99\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\""
+                + " Target=\"file:///C:/nowhere/cat.png\" TargetMode=\"External\"/></Relationships>",
+            StringComparison.Ordinal));
+
+        StringAssert.Contains(File.ReadAllText(Convert(docx, Formats.Html)), "Cats");
     }
 
     [TestMethod]
@@ -115,6 +141,23 @@ public class OfficeConverterTests
     private static string Convert(string path, FileFormat format)
     {
         return FileConverter.Default.Convert(path, format, CancellationToken.None).Path;
+    }
+
+    private static void Change(string file, string name, Func<string, string> change)
+    {
+        using ZipArchive zip = ZipFile.Open(file, ZipArchiveMode.Update);
+        ZipArchiveEntry entry = zip.GetEntry(name)!;
+        string text;
+        using (StreamReader reader = new(entry.Open()))
+        {
+            text = reader.ReadToEnd();
+        }
+
+        string changed = change(text);
+        Assert.AreNotEqual(text, changed);
+        entry.Delete();
+        using StreamWriter writer = new(zip.CreateEntry(name).Open());
+        writer.Write(changed);
     }
 
     private static void Need(OfficeConverter converter)

@@ -56,13 +56,14 @@ public sealed partial class WordConverter : OfficeConverter
         options.UpdateLinksAtOpen = false;
         try
         {
+            // Word itself stays out of sight. It only says that it broke a link when the document is hidden as well.
             dynamic document = app.Documents.Open(
                 FileName: copy,
                 ConfirmConversions: false,
                 ReadOnly: true,
                 AddToRecentFiles: false,
                 PasswordDocument: NotThePassword,
-                Visible: false,
+                Visible: from == Formats.Html,
                 NoEncodingDialog: true);
             try
             {
