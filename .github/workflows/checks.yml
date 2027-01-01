@@ -1,0 +1,39 @@
+name: Checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: checks
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the pull request title
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='feat|fix|docs|test|refactor|perf|build|ci|chore|revert'
+          scopes='app|shell|tray|core|images|pdf|media|storage|files|repo'
+          if ! printf '%s' "$TITLE" | grep -Eq "^($types)(\(($scopes)\))?!?: [^A-Z ].*[^.]$" || [ "${#TITLE}" -gt 72 ]; then
+            echo "::error::Use 'type(scope): summary', lower case, no full stop, 72 characters or fewer."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build
+      - name: Test
+        run: dotnet test --no-build
+      - name: Check formatting
+        run: dotnet format --no-restore --verify-no-changes
