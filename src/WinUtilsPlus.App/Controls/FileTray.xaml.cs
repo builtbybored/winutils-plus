@@ -16,7 +16,6 @@ public sealed partial class FileTray : UserControl
     public FileTray()
     {
         InitializeComponent();
-        FileRows.ItemsSource = Files.Items;
         Refresh();
     }
 
@@ -44,6 +43,8 @@ public sealed partial class FileTray : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
+        // Only a list on screen may follow the files. Changing them under a list that has left the screen crashes the app.
+        FileRows.ItemsSource = Files.Items;
         ((INotifyCollectionChanged)Files.Items).CollectionChanged += OnFilesChanged;
         Refresh();
     }
@@ -51,6 +52,7 @@ public sealed partial class FileTray : UserControl
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         ((INotifyCollectionChanged)Files.Items).CollectionChanged -= OnFilesChanged;
+        FileRows.ItemsSource = null;
     }
 
     private void OnFilesChanged(object? sender, NotifyCollectionChangedEventArgs args)
