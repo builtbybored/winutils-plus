@@ -43,11 +43,11 @@ public sealed partial class CompressPage : Page, IQuickTool
 
     private long LargestSize => (long)(SizeBox.Value * (UnitBox.SelectedIndex == 0 ? Kilobyte : Kilobyte * Kilobyte));
 
-    public void Use(string? choice, bool startsNow)
+    public void Use(string? choice)
     {
-        if (startsNow)
+        if (Choices.Children.Cast<RadioButton>().FirstOrDefault(button => (string)button.Tag == choice) is RadioButton picked)
         {
-            View.Start();
+            picked.IsChecked = true;
         }
     }
 

@@ -43,18 +43,13 @@ public sealed partial class ConvertPage : Page, IQuickTool
 
     private RadioButton[] Everyday => [FirstChoice, SecondChoice, ThirdChoice, FourthChoice];
 
-    public void Use(string? choice, bool startsNow)
+    public void Use(string? choice)
     {
         Arrange();
         if (Formats.All.FirstOrDefault(format => format.Id == choice) is FileFormat format && Map.TargetsFor(Files).Contains(format))
         {
             _pickedFor = Best;
             Choose(format);
-        }
-
-        if (startsNow)
-        {
-            View.Start();
         }
     }
 

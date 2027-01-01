@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace WinUtilsPlus.Core;
 
 /// <summary>What the app was started to do, such as from the right-click menu.</summary>
@@ -42,6 +44,14 @@ public sealed record LaunchRequest(string? Tool, string? Choice, bool StartsNow,
     public static string Arguments(string? tool = null, string? choice = null, bool startsNow = false)
     {
         return (tool is null ? "" : $"--tool {tool}") + (choice is null ? "" : $" --choose {choice}") + (startsNow ? " --start" : "");
+    }
+
+    /// <summary>The files in the order people see them, because Windows starts the app for each one in no clear order.</summary>
+    public SelectedFile[] ReadFiles()
+    {
+        return [.. Files
+            .Order(StringComparer.Create(CultureInfo.CurrentCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering))
+            .Select(SelectedFile.Read)];
     }
 
     /// <summary>Windows starts the app once for each selected file, so put those starts back together.</summary>

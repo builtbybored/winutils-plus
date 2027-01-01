@@ -3,9 +3,27 @@ using Windows.System;
 
 namespace WinUtilsPlus.App;
 
-/// <summary>Opens results in File Explorer.</summary>
+/// <summary>Opens results, or shows them in File Explorer.</summary>
 internal static class ResultViewer
 {
+    /// <summary>Opens a result in the app the person uses for that kind of file.</summary>
+    public static async Task OpenFileAsync(string path)
+    {
+        try
+        {
+            if (await Launcher.LaunchFileAsync(await StorageFile.GetFileFromPathAsync(path)))
+            {
+                return;
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // The result was moved or deleted since.
+        }
+
+        await ShowFileAsync(path);
+    }
+
     /// <summary>Opens the folder that holds a result, with the result selected.</summary>
     public static async Task ShowFileAsync(string path)
     {
