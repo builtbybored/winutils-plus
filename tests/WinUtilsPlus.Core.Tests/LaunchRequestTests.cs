@@ -27,6 +27,14 @@ public class LaunchRequestTests
     }
 
     [TestMethod]
+    public void Puts_files_in_the_order_people_see()
+    {
+        LaunchRequest request = new("Convert", "Jpg", true, [@"C:\none\b 10.png", @"C:\none\B 2.png", @"C:\none\a.png"]);
+
+        CollectionAssert.AreEqual(new[] { "a.png", "B 2.png", "b 10.png" }, request.ReadFiles().Select(file => file.Name).ToArray());
+    }
+
+    [TestMethod]
     public void Joins_only_the_same_action()
     {
         LaunchRequest jpg = new("Convert", "Jpg", true, ["a"]);

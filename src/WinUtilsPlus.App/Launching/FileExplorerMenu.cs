@@ -44,50 +44,64 @@ internal static partial class FileExplorerMenu
         }
     }
 
+    /// <summary>The most useful actions come first. The ones that open the app come last.</summary>
     private static List<FileMenu> Menus()
     {
-        MenuEntry toJpg = new(Text.Get("MenuToJpg"), LaunchRequest.Arguments("Convert", "Jpg", startsNow: true));
-        MenuEntry toPdf = new(Text.Get("MenuToPdf"), LaunchRequest.Arguments("Convert", "Pdf", startsNow: true));
-        MenuEntry toWord = new(Text.Get("MenuToWord"), LaunchRequest.Arguments("Convert", "Docx", startsNow: true));
-        MenuEntry toOther = new(Text.Get("MenuToOther"), LaunchRequest.Arguments("Convert"));
-        MenuEntry compress = new(Text.Get("MenuCompress"), LaunchRequest.Arguments("Compress", startsNow: true));
-        MenuEntry edit = new(Text.Get("MenuEditPdf"), LaunchRequest.Arguments("EditPdf"));
-        MenuEntry open = new(Text.Get("MenuOpen"), LaunchRequest.Arguments(), HasLineAbove: true);
-
-        RouteMap map = FileConverter.Default.Map;
-        bool Can(FileFormat from, FileFormat to)
-        {
-            return map.Find(from, to)?.All(step => step.Converter.IsAvailable) == true;
-        }
-
-        List<FileMenu> menus =
+        MenuEntry[] compress =
         [
-            new("Pdf", Formats.Pdf.Extensions, Can(Formats.Pdf, Formats.Docx)
-                ? [edit, compress, toWord, toOther, open]
-                : [edit, compress, toOther, open]),
+            new(Text.Get("MenuCompressMax"), Compress(nameof(CompressLevel.Smallest)), HasLineAbove: true),
+            new(Text.Get("MenuCompressBalanced"), Compress(nameof(CompressLevel.Balanced))),
+            new(Text.Get("MenuCompressMin"), Compress(nameof(CompressLevel.Best))),
+            new(Text.Get("MenuCompressCustom"), LaunchRequest.Arguments("Compress", "Custom")),
         ];
-        foreach (FileFormat format in Formats.All.Where(format => format != Formats.Pdf))
-        {
-            if (!Can(format, Formats.Pdf))
-            {
-                continue;
-            }
+        MenuEntry edit = new(Text.Get("MenuEditPdf"), LaunchRequest.Arguments("EditPdf"));
+        MenuEntry other = new(Text.Get("MenuToOther"), LaunchRequest.Arguments("Convert"));
+        MenuEntry open = new(Text.Get("MenuOpen"), LaunchRequest.Arguments());
 
-            List<MenuEntry> entries = [toPdf, toOther, open];
-            if (format != Formats.Jpg && format.Group != FormatGroup.Documents)
+        List<FileMenu> menus = [];
+        foreach (FileFormat format in Formats.All)
+        {
+            FileFormat[] targets = [.. Formats.MenuFor(format).Where(target => CanConvert(format, target))];
+            bool isPicture = format.Group != FormatGroup.Documents;
+            List<MenuEntry> entries = [.. targets.Where(target => !isPicture || target != Formats.Pdf).Select(target => ConvertTo(target))];
+            if (format == Formats.Pdf)
             {
-                entries.Insert(0, toJpg);
+                entries.Insert(0, edit);
             }
 
             if (FileCompressor.CanCompress(format.Extension))
             {
-                entries.Insert(entries.Count - 1, compress);
+                entries.AddRange(compress);
             }
 
-            menus.Add(new(format.Id, format.Extensions, entries));
+            if (isPicture && targets.Contains(Formats.Pdf))
+            {
+                entries.Add(ConvertTo(Formats.Pdf, hasLineAbove: true));
+            }
+
+            if (entries.Count > 0)
+            {
+                // Without a PDF entry before it, this one starts the last part.
+                menus.Add(new(format.Id, format.Extensions, [.. entries, isPicture ? other : other with { HasLineAbove = true }, open]));
+            }
         }
 
         return menus;
+    }
+
+    private static string Compress(string level)
+    {
+        return LaunchRequest.Arguments("Compress", level, startsNow: true);
+    }
+
+    private static MenuEntry ConvertTo(FileFormat target, bool hasLineAbove = false)
+    {
+        return new(Text.Format("MenuTo", target.Name), LaunchRequest.Arguments("Convert", target.Id, startsNow: true), hasLineAbove);
+    }
+
+    private static bool CanConvert(FileFormat from, FileFormat to)
+    {
+        return FileConverter.Default.Map.Find(from, to)?.All(step => step.Converter.IsAvailable) == true;
     }
 
     [LibraryImport("shell32.dll")]

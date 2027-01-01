@@ -20,10 +20,6 @@ public sealed partial class MainWindow : Window
     private const int MinWidth = 860;
     private const int MinHeight = 700;
 
-    private static readonly TimeSpan TimeForMoreFiles = TimeSpan.FromMilliseconds(400);
-
-    private readonly DispatcherQueueTimer _wait;
-    private LaunchRequest? _request;
     private bool _showingPage;
 
     public MainWindow()
@@ -38,46 +34,21 @@ public sealed partial class MainWindow : Window
         Workspace.SettingsChanged += (_, _) => ApplyTheme();
         ApplyTheme();
         PageFrame.Navigate(typeof(HomePage));
-        _wait = DispatcherQueue.CreateTimer();
-        _wait.Interval = TimeForMoreFiles;
-        _wait.IsRepeating = false;
-        _wait.Tick += (_, _) => Answer();
     }
 
-    /// <summary>Does what the app was started for. Starts for the same action on other files are put together first.</summary>
-    public void Receive(LaunchRequest request)
+    /// <summary>Raised when the person closes the window. The app decides when it ends.</summary>
+    public event EventHandler? Hidden;
+
+    /// <summary>Shows the files in the tool, or on Home when there is none.</summary>
+    public async Task OpenAsync(LaunchRequest request)
     {
-        if (_request is not null && !_request.CanJoin(request))
-        {
-            Answer();
-        }
-
-        _request = _request is null ? request : _request with { Files = [.. _request.Files, .. request.Files] };
-        _wait.Start();
-    }
-
-    private async void Answer()
-    {
-        _wait.Stop();
-        if (_request is not LaunchRequest request)
-        {
-            return;
-        }
-
-        _request = null;
-        Activate();
         SingleInstance.BringToFront(WinRT.Interop.WindowNative.GetWindowHandle(this));
         if (request.Files.Count == 0)
         {
             return;
         }
 
-        // Windows starts the app for each file in no clear order.
-        SelectedFile[] files = await Task.Run(() => request.Files
-            .Order(StringComparer.Create(CultureInfo.CurrentCulture, CompareOptions.IgnoreCase | CompareOptions.NumericOrdering))
-            .Select(SelectedFile.Read)
-            .ToArray());
-
+        SelectedFile[] files = await Task.Run(request.ReadFiles);
         ToolInfo? tool = ToolCatalog.All.FirstOrDefault(tool => tool.Id == request.Tool);
         Workspace.Give(tool?.Id, files);
         if (tool is null)
@@ -87,16 +58,17 @@ public sealed partial class MainWindow : Window
         }
 
         Open(tool);
-        (PageFrame.Content as IQuickTool)?.Use(request.Choice, request.StartsNow && !Workspace.Jobs.IsRunning);
+        (PageFrame.Content as IQuickTool)?.Use(request.Choice);
     }
 
     private void ApplyTheme()
     {
-        (Root.RequestedTheme, AppWindow.TitleBar.PreferredTheme) = Workspace.Settings.Theme switch
+        Root.RequestedTheme = Workspace.Theme;
+        AppWindow.TitleBar.PreferredTheme = Workspace.Settings.Theme switch
         {
-            ThemeChoice.Light => (ElementTheme.Light, TitleBarTheme.Light),
-            ThemeChoice.Dark => (ElementTheme.Dark, TitleBarTheme.Dark),
-            _ => (ElementTheme.Default, TitleBarTheme.UseDefaultAppMode),
+            ThemeChoice.Light => TitleBarTheme.Light,
+            ThemeChoice.Dark => TitleBarTheme.Dark,
+            _ => TitleBarTheme.UseDefaultAppMode,
         };
     }
 
@@ -157,21 +129,11 @@ public sealed partial class MainWindow : Window
     /// <summary>Stops a running job cleanly first, so no half-written file is left behind.</summary>
     private void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
-        if (!Workspace.Jobs.IsRunning)
-        {
-            return;
-        }
-
+        // A right-click action can still be at work, so only the window goes away.
         args.Cancel = true;
         sender.Hide();
-        Workspace.Jobs.Changed += (_, _) =>
-        {
-            if (!Workspace.Jobs.IsRunning)
-            {
-                Close();
-            }
-        };
         Workspace.Jobs.Cancel();
+        Hidden?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnSectionChanged(object sender, SelectionChangedEventArgs args)

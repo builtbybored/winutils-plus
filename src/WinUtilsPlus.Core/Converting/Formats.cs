@@ -64,6 +64,16 @@ public static class Formats
             : [Jpg, Png, WebP, Pdf];
     }
 
+    /// <summary>The ones in the right-click menu, best first. Some may not be possible.</summary>
+    public static IReadOnlyList<FileFormat> MenuFor(FileFormat from)
+    {
+        IReadOnlyList<FileFormat> everyday = EverydayFor(from);
+        FileFormat[] more = from.Group != FormatGroup.Documents ? [Gif, Bmp, Tiff, Avif, Ico]
+            : everyday.Contains(Html) ? [Rtf]
+            : [];
+        return [.. everyday.Concat(more).Where(format => format != from)];
+    }
+
     /// <summary>Guesses from the name alone, without opening the file. Null when the name says nothing.</summary>
     public static FileFormat? FromName(string name)
     {

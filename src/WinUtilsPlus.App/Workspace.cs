@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using WinUtilsPlus.Core;
 
 namespace WinUtilsPlus.App;
@@ -18,6 +19,13 @@ internal static class Workspace
 
     /// <summary>Whether someone is putting a PDF together that isn't saved yet.</summary>
     public static bool HasUnsavedPages { get; set; }
+
+    public static ElementTheme Theme => Settings.Theme switch
+    {
+        ThemeChoice.Light => ElementTheme.Light,
+        ThemeChoice.Dark => ElementTheme.Dark,
+        _ => ElementTheme.Default,
+    };
 
     /// <summary>Every tool has its own files, and so does Home, which has no tool.</summary>
     public static FileSelection FilesOf(string? tool)

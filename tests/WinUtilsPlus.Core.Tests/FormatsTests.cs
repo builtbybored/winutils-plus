@@ -62,6 +62,31 @@ public class FormatsTests
     }
 
     [TestMethod]
+    [DataRow("Jpg", "Png WebP Pdf Gif Bmp Tiff Avif Ico")]
+    [DataRow("Heic", "Jpg Png WebP Pdf Gif Bmp Tiff Avif Ico")]
+    [DataRow("Pdf", "Docx Jpg Png Txt")]
+    [DataRow("Docx", "Pdf Txt Odt Html Rtf")]
+    [DataRow("Rtf", "Pdf Docx Txt Odt Html")]
+    [DataRow("Xlsx", "Pdf Csv Ods")]
+    [DataRow("Pptx", "Pdf Jpg Png Odp")]
+    public void The_menu_starts_with_the_most_useful_formats(string from, string expected)
+    {
+        Assert.AreEqual(expected, string.Join(' ', Formats.MenuFor(Formats.All.Single(format => format.Id == from)).Select(format => format.Id)));
+    }
+
+    [TestMethod]
+    public void Everything_in_the_menu_can_be_made()
+    {
+        foreach (FileFormat from in Formats.All)
+        {
+            foreach (FileFormat to in Formats.MenuFor(from))
+            {
+                Assert.IsNotNull(FileConverter.Default.Map.Find(from, to), $"{from.Name} to {to.Name}");
+            }
+        }
+    }
+
+    [TestMethod]
     public void No_extension_belongs_to_two_formats()
     {
         string[] extensions = [.. Formats.All.SelectMany(format => format.Extensions)];

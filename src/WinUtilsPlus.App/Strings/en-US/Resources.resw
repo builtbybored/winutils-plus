@@ -462,17 +462,23 @@
   <data name="CompressedName" xml:space="preserve">
     <value>{0} compressed</value>
   </data>
-  <data name="MenuToJpg" xml:space="preserve">
-    <value>Convert to JPG</value>
-  </data>
-  <data name="MenuToPdf" xml:space="preserve">
-    <value>Convert to PDF</value>
+  <data name="MenuTo" xml:space="preserve">
+    <value>Convert to {0}</value>
   </data>
   <data name="MenuToOther" xml:space="preserve">
     <value>Convert to other</value>
   </data>
-  <data name="MenuCompress" xml:space="preserve">
-    <value>Compress</value>
+  <data name="MenuCompressMax" xml:space="preserve">
+    <value>Max compression</value>
+  </data>
+  <data name="MenuCompressBalanced" xml:space="preserve">
+    <value>Balanced compression</value>
+  </data>
+  <data name="MenuCompressMin" xml:space="preserve">
+    <value>Min compression</value>
+  </data>
+  <data name="MenuCompressCustom" xml:space="preserve">
+    <value>Custom compression</value>
   </data>
   <data name="MenuEditPdf" xml:space="preserve">
     <value>Edit, merge or split</value>
@@ -687,9 +693,6 @@
   <data name="PageWord" xml:space="preserve">
     <value>page</value>
   </data>
-  <data name="MenuToWord" xml:space="preserve">
-    <value>Convert to Word</value>
-  </data>
   <data name="HintNeedsOffice" xml:space="preserve">
     <value>Some formats need Microsoft Office</value>
   </data>
@@ -746,5 +749,17 @@
   </data>
   <data name="FormatCsv" xml:space="preserve">
     <value>Table as plain text</value>
+  </data>
+  <data name="QuickClose.Content" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="QuickOpen.Content" xml:space="preserve">
+    <value>Open app</value>
+  </data>
+  <data name="QuickProblem" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="QuickMore" xml:space="preserve">
+    <value>And {0} more</value>
   </data>
 </root>

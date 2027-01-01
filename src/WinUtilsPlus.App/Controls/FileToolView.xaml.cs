@@ -14,7 +14,6 @@ public sealed partial class FileToolView : UserControl
         nameof(Options), typeof(UIElement), typeof(FileToolView), new PropertyMetadata(null));
 
     private ToolInfo? _tool;
-    private bool _startsWhenLoaded;
 
     private FileSelection Files => Workspace.FilesOf(_tool?.Id);
 
@@ -48,19 +47,6 @@ public sealed partial class FileToolView : UserControl
         RunButton.Content = tool.DisplayName;
     }
 
-    /// <summary>Begins without waiting for the button, as soon as the page is on screen.</summary>
-    public void Start()
-    {
-        if (IsLoaded)
-        {
-            _ = RunAsync();
-        }
-        else
-        {
-            _startsWhenLoaded = true;
-        }
-    }
-
     public void Refresh()
     {
         if (_tool is null)
@@ -85,11 +71,6 @@ public sealed partial class FileToolView : UserControl
         Workspace.Jobs.Changed += OnJobsChanged;
         ((INotifyCollectionChanged)Files.Items).CollectionChanged += OnFilesChanged;
         Refresh();
-        if (_startsWhenLoaded)
-        {
-            _startsWhenLoaded = false;
-            _ = RunAsync();
-        }
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
