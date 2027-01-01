@@ -1,0 +1,81 @@
+<Page
+  x:Class="WinUtilsPlus.App.Pages.HomePage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:WinUtilsPlus.App.Controls"
+  xmlns:pages="using:WinUtilsPlus.App.Pages">
+  <ScrollViewer>
+    <StackPanel Padding="{StaticResource PagePadding}">
+      <TextBlock x:Uid="HomeTitle" Style="{StaticResource PageTitle}" />
+      <Button
+        x:Name="DropArea"
+        x:Uid="DropArea"
+        Margin="0,22,0,0"
+        AllowDrop="True"
+        Click="OnChooseFiles"
+        DragOver="OnDragOver"
+        Drop="OnDrop"
+        Style="{StaticResource DropAreaButton}">
+        <StackPanel Spacing="6">
+          <Viewbox Width="52" Height="52" HorizontalAlignment="Center">
+            <Canvas Width="24" Height="24">
+              <Path
+                Data="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 14v5h16v-5"
+                Stroke="{ThemeResource DropAreaTextBrush}"
+                StrokeEndLineCap="Round"
+                StrokeLineJoin="Round"
+                StrokeStartLineCap="Round"
+                StrokeThickness="1.5" />
+            </Canvas>
+          </Viewbox>
+          <TextBlock
+            x:Uid="DropAreaTitle"
+            HorizontalAlignment="Center"
+            FontSize="24"
+            FontWeight="Bold"
+            Foreground="{ThemeResource DropAreaTextBrush}"
+            TextAlignment="Center"
+            TextWrapping="Wrap" />
+          <TextBlock
+            x:Uid="DropAreaHint"
+            HorizontalAlignment="Center"
+            FontSize="15"
+            Foreground="{ThemeResource DropAreaTextBrush}"
+            TextAlignment="Center"
+            TextWrapping="Wrap" />
+        </StackPanel>
+      </Button>
+
+      <StackPanel
+        x:Name="ChosenFiles"
+        Margin="0,30,0,0"
+        AutomationProperties.LiveSetting="Polite"
+        Visibility="Collapsed">
+        <TextBlock x:Name="ChosenTitle" Style="{StaticResource SectionTitle}" />
+        <Border
+          Margin="0,12,0,0"
+          Padding="16,6"
+          Background="{ThemeResource CardBrush}"
+          BorderBrush="{ThemeResource LineBrush}"
+          BorderThickness="1"
+          CornerRadius="10">
+          <ItemsControl x:Name="ChosenList" IsTabStop="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="pages:ChosenFile">
+                <StackPanel Padding="0,6">
+                  <TextBlock FontWeight="Bold" Style="{StaticResource BodyText}" Text="{x:Bind Name}" />
+                  <TextBlock Style="{StaticResource NoteText}" Text="{x:Bind Info}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+        <TextBlock x:Name="ChosenNote" Margin="0,10,0,0" Style="{StaticResource NoteText}" />
+      </StackPanel>
+
+      <TextBlock x:Uid="PopularTitle" Margin="0,30,0,12" Style="{StaticResource SectionTitle}" />
+      <controls:ToolCards x:Name="Tools" />
+      <TextBlock x:Uid="RunsOnThisPc" Margin="0,28,0,0" Style="{StaticResource NoteText}" />
+    </StackPanel>
+  </ScrollViewer>
+</Page>

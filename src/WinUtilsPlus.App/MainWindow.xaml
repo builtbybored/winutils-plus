@@ -2,4 +2,37 @@
   x:Class="WinUtilsPlus.App.MainWindow"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  Title="WinUtils Plus" />
+  xmlns:controls="using:WinUtilsPlus.App.Controls"
+  Title="WinUtils Plus">
+  <Grid x:Name="Root" Background="{ThemeResource PageBrush}" Loaded="OnLoaded">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" MinWidth="212" MaxWidth="340" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <Grid Padding="14,22" Background="{ThemeResource MenuBrush}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <TextBlock
+        Margin="12,0,12,18"
+        FontSize="18"
+        FontWeight="Bold"
+        Style="{StaticResource BodyText}"
+        Text="WinUtils Plus" />
+      <ListView
+        x:Name="Menu"
+        x:Uid="Menu"
+        Grid.Row="1"
+        SelectionChanged="OnMenuSelectionChanged">
+        <controls:MenuItem x:Name="HomeItem" x:Uid="MenuHome" IconData="M4 11 12 4l8 7v9h-5v-6H9v6H4z" />
+        <controls:MenuItem x:Uid="MenuImages" IconData="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01" Tag="Images" />
+        <controls:MenuItem x:Uid="MenuPdf" IconData="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6" Tag="Pdf" />
+        <controls:MenuItem x:Uid="MenuMedia" IconData="M4 5h16v14H4zM10 9l5 3-5 3z" Tag="Media" />
+        <controls:MenuItem x:Uid="MenuStorage" IconData="M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0" Tag="Storage" />
+        <controls:MenuItem x:Uid="MenuFiles" IconData="M3 6h7l2 3h9v10H3z" Tag="Files" />
+      </ListView>
+    </Grid>
+    <Frame x:Name="PageFrame" Grid.Column="1" />
+  </Grid>
+</Window>
