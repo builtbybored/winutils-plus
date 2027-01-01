@@ -81,9 +81,6 @@
   <data name="ToolCompress" xml:space="preserve">
     <value>Compress</value>
   </data>
-  <data name="ToolShrink" xml:space="preserve">
-    <value>Shrink to a size</value>
-  </data>
   <data name="ToolUpscale" xml:space="preserve">
     <value>Upscale</value>
   </data>
@@ -369,9 +366,6 @@
   <data name="SectionCompress" xml:space="preserve">
     <value>Compress</value>
   </data>
-  <data name="SectionShrink" xml:space="preserve">
-    <value>Shrink</value>
-  </data>
   <data name="SectionUpscale" xml:space="preserve">
     <value>Upscale</value>
   </data>
@@ -385,13 +379,10 @@
     <value>change format jpg png pdf heic webp photo picture video audio</value>
   </data>
   <data name="WordsCompress" xml:space="preserve">
-    <value>smaller reduce size photo picture pdf video</value>
+    <value>smaller shrink reduce size limit email upload photo picture pdf video</value>
   </data>
   <data name="WordsEditPdf" xml:space="preserve">
     <value>merge split join combine rotate delete reorder pages sign signature add text</value>
-  </data>
-  <data name="WordsShrink" xml:space="preserve">
-    <value>limit email upload smaller</value>
   </data>
   <data name="WordsUpscale" xml:space="preserve">
     <value>enlarge bigger sharpen photo picture</value>
@@ -644,5 +635,53 @@
   </data>
   <data name="DrawButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Draw or sign</value>
+  </data>
+  <data name="SummarySelected" xml:space="preserve">
+    <value>{0} of {1} selected</value>
+  </data>
+  <data name="SelectedName" xml:space="preserve">
+    <value>{0}, selected</value>
+  </data>
+  <data name="RemoveSelected.Content" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ZoomIn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ZoomOut.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ZoomReset.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Usual size</value>
+  </data>
+  <data name="ZoomNow" xml:space="preserve">
+    <value>Zoom {0}. Go back to the usual size</value>
+  </data>
+  <data name="ProblemAlreadyFits" xml:space="preserve">
+    <value>Already under that size</value>
+  </data>
+  <data name="ProblemCannotReachSize" xml:space="preserve">
+    <value>Can't get this file that small. Try a larger size.</value>
+  </data>
+  <data name="CompressCustom.Content" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="CompressHintCustom" xml:space="preserve">
+    <value>As good as fits</value>
+  </data>
+  <data name="CompressUnder.Text" xml:space="preserve">
+    <value>Each file under</value>
+  </data>
+  <data name="CompressSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Largest size</value>
+  </data>
+  <data name="CompressUnit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>KB or MB</value>
   </data>
 </root>

@@ -7,6 +7,7 @@
   Loaded="OnLoaded"
   Unloaded="OnUnloaded">
   <Grid
+    x:Name="Area"
     AllowDrop="True"
     Background="Transparent"
     DragLeave="OnDragLeave"
@@ -54,6 +55,7 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
           <TextBlock
             x:Name="Summary"
@@ -61,9 +63,16 @@
             FontWeight="SemiBold"
             Style="{StaticResource BodyText}" />
           <Button
+            x:Name="RemoveButton"
+            x:Uid="RemoveSelected"
+            Grid.Column="1"
+            Click="OnRemoveSelected"
+            Style="{StaticResource QuietButton}"
+            Visibility="Collapsed" />
+          <Button
             x:Name="AddButton"
             x:Uid="AddFilesButton"
-            Grid.Column="1"
+            Grid.Column="2"
             Click="OnChooseFiles"
             Style="{StaticResource QuietButton}">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -73,19 +82,21 @@
           </Button>
           <Button
             x:Uid="ClearFiles"
-            Grid.Column="2"
+            Grid.Column="3"
             Click="OnClear"
             Style="{StaticResource QuietButton}" />
         </Grid>
         <ItemsRepeater x:Name="FileRows" Margin="0,4" ElementPrepared="OnRowPrepared">
           <ItemsRepeater.ItemTemplate>
             <DataTemplate x:DataType="core:SelectedFile">
-              <controls:FileRow File="{x:Bind}" RemoveRequested="OnRemove" />
+              <controls:FileRow File="{x:Bind}" KeyDown="OnRowKeyDown" RemoveRequested="OnRemove" />
             </DataTemplate>
           </ItemsRepeater.ItemTemplate>
         </ItemsRepeater>
       </StackPanel>
     </Border>
+
+    <Canvas x:Name="Overlay" IsHitTestVisible="False" />
 
     <Border
       x:Name="DropHighlight"

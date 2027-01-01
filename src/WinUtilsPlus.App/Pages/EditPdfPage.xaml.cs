@@ -4,6 +4,7 @@ using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using Microsoft.Windows.Storage.Pickers;
 using Windows.ApplicationModel.DataTransfer;
@@ -18,27 +19,40 @@ namespace WinUtilsPlus.App.Pages;
 /// <summary>Every page of the chosen PDFs and pictures in one grid, to put in order, change and save as new PDFs.</summary>
 public sealed partial class EditPdfPage : Page
 {
+    // The width of a page in the grid. Zoom shows these as 75%, 100% and so on.
+    private static readonly double[] Widths = [117, 156, 234, 312, 468, 624];
+    private const int UsualWidth = 1;
+
     private readonly ObservableCollection<PdfPageItem> _pages = [];
     private readonly Dictionary<SelectedFile, PdfSource?> _open = new(ReferenceEqualityComparer.Instance);
     private readonly Stack<PdfPageItem[]> _before = [];
     private readonly Stack<PdfPage[]> _pagesBefore = [];
     private ToolInfo? _tool;
+    private DragSelection? _drag;
     private (PdfPageItem[] Items, PdfPage[] Pages)? _beforeDrag;
     private PdfPageItem? _inView;
     private string? _savedPath;
     private bool _isOpening;
+    private int _width = UsualWidth;
 
     public EditPdfPage()
     {
         InitializeComponent();
         OneChoice.IsChecked = true;
+        Zoom.Follow(Grid);
+        Zoom.Follow(PageView);
     }
+
+    private static FileSelection Files => Workspace.FilesOf("EditPdf");
+
+    private static bool IsSaving => Workspace.Jobs.IsRunning && Workspace.Jobs.Tool == "EditPdf";
 
     private PdfPageItem[] Chosen => [.. _pages.Where(Grid.SelectedItems.Contains)];
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _tool = (ToolInfo)e.Parameter;
+        Tray.Tool = _tool.Id;
         ToolIcon.Glyph = _tool.Glyph;
         ToolTitle.Text = _tool.DisplayName;
     }
@@ -47,20 +61,74 @@ public sealed partial class EditPdfPage : Page
     {
         // Only a grid on screen may follow the pages. Changing them under one that has left the screen crashes the app.
         Grid.ItemsSource = _pages;
-        ((INotifyCollectionChanged)Workspace.Files.Items).CollectionChanged += OnFilesChanged;
+        ((INotifyCollectionChanged)Files.Items).CollectionChanged += OnFilesChanged;
         Workspace.Jobs.Changed += OnJobsChanged;
+        Grid.LayoutUpdated += OnGridLaidOut;
         await FollowFilesAsync();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        ((INotifyCollectionChanged)Workspace.Files.Items).CollectionChanged -= OnFilesChanged;
+        ((INotifyCollectionChanged)Files.Items).CollectionChanged -= OnFilesChanged;
         Workspace.Jobs.Changed -= OnJobsChanged;
+        Grid.LayoutUpdated -= OnGridLaidOut;
+        _drag?.Detach();
+        _drag = null;
         Grid.ItemsSource = null;
         foreach (PdfPageItem page in _pages)
         {
             page.Leave();
         }
+    }
+
+    /// <summary>The parts inside the grid exist only after it has been on screen.</summary>
+    private void OnGridLaidOut(object? sender, object args)
+    {
+        if (Grid.ItemsPanelRoot is not Panel panel || FindScroller(Grid) is not ScrollViewer scroller)
+        {
+            return;
+        }
+
+        Grid.LayoutUpdated -= OnGridLaidOut;
+        _drag = new DragSelection(
+            Grid, scroller, panel, Overlay, () => _pages.Select(page => ((object)page, Grid.ContainerFromItem(page) as FrameworkElement)))
+        {
+            IsSelected = Grid.SelectedItems.Contains,
+            Select = (item, isSelected) =>
+            {
+                if (isSelected)
+                {
+                    Grid.SelectedItems.Add(item);
+                }
+                else
+                {
+                    Grid.SelectedItems.Remove(item);
+                }
+            },
+            Clicked = _ =>
+            {
+                if (!DragSelection.IsDown(VirtualKey.Control))
+                {
+                    Grid.SelectedItems.Clear();
+                }
+            },
+            Finished = item => (Grid.ContainerFromItem(item) as GridViewItem)?.Focus(FocusState.Pointer),
+        };
+        _drag.Attach();
+    }
+
+    private static ScrollViewer? FindScroller(DependencyObject parent)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+            if ((child as ScrollViewer ?? FindScroller(child)) is ScrollViewer scroller)
+            {
+                return scroller;
+            }
+        }
+
+        return null;
     }
 
     private async void OnFilesChanged(object? sender, NotifyCollectionChangedEventArgs args)
@@ -88,7 +156,7 @@ public sealed partial class EditPdfPage : Page
         List<string> problems = [];
         try
         {
-            while (Workspace.Files.Items.FirstOrDefault(file => !_open.ContainsKey(file)) is SelectedFile file)
+            while (Files.Items.FirstOrDefault(file => !_open.ContainsKey(file)) is SelectedFile file)
             {
                 _open[file] = null;
                 if (file.Kind is not (FileKind.Pdf or FileKind.Image))
@@ -118,7 +186,7 @@ public sealed partial class EditPdfPage : Page
                 _open[file] = source;
                 foreach (PdfPage page in source.AllPages())
                 {
-                    _pages.Add(new PdfPageItem(page, file.Name));
+                    _pages.Add(new PdfPageItem(page, file.Name) { Width = Widths[_width] });
                 }
 
                 Number();
@@ -139,7 +207,7 @@ public sealed partial class EditPdfPage : Page
 
     private void RemoveClosed()
     {
-        SelectedFile[] gone = [.. _open.Keys.Where(file => !Workspace.Files.Items.Any(item => ReferenceEquals(item, file)))];
+        SelectedFile[] gone = [.. _open.Keys.Where(file => !Files.Items.Any(item => ReferenceEquals(item, file)))];
         if (gone.Length == 0)
         {
             return;
@@ -176,7 +244,7 @@ public sealed partial class EditPdfPage : Page
 
     private void Refresh()
     {
-        bool isRunning = Workspace.Jobs.IsRunning;
+        bool isRunning = IsSaving;
         int count = _pages.Count;
         int chosen = Grid.SelectedItems.Count;
         bool canChange = count > 0 && !isRunning;
@@ -187,6 +255,8 @@ public sealed partial class EditPdfPage : Page
         PageView.Visibility = isInView ? Visibility.Visible : Visibility.Collapsed;
         Tools.Visibility = Grid.Visibility = count > 0 && !isInView ? Visibility.Visible : Visibility.Collapsed;
         TrayView.Visibility = count == 0 && !isInView ? Visibility.Visible : Visibility.Collapsed;
+        Zoom.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ShowZoom();
         SaveBar.Visibility = isInView ? Visibility.Collapsed : Visibility.Visible;
         Grid.CanReorderItems = Grid.CanDragItems = canChange;
         AddButton.IsEnabled = !isRunning;
@@ -204,13 +274,61 @@ public sealed partial class EditPdfPage : Page
         OneChoice.IsEnabled = SelectedChoice.IsEnabled = SplitChoice.IsEnabled = PagesEach.IsEnabled = !isRunning;
         SaveButton.Visibility = isRunning ? Visibility.Collapsed : Visibility.Visible;
         CancelButton.Visibility = isRunning ? Visibility.Visible : Visibility.Collapsed;
-        SaveButton.IsEnabled = canChange && !_isOpening && (SelectedChoice.IsChecked != true || chosen > 0);
+        SaveButton.IsEnabled = canChange && !Workspace.Jobs.IsRunning && !_isOpening && (SelectedChoice.IsChecked != true || chosen > 0);
 
         Summary.Text = isRunning ? JobText.Summary(Workspace.Jobs)
             : _isOpening ? Text.Get("PagesOpening")
             : count == 0 ? ""
             : Text.Format(count == 1 ? "PageCountOne" : "PageCountMany", count)
                 + (chosen > 0 ? Text.Format("PagesChosen", chosen) : "");
+    }
+
+    private void ShowZoom()
+    {
+        if (_inView is not null)
+        {
+            Zoom.Show(PageView.Zoom, PageView.CanZoomOut, PageView.CanZoomIn);
+        }
+        else
+        {
+            Zoom.Show(Widths[_width] / Widths[UsualWidth], _width > 0, _width < Widths.Length - 1);
+        }
+    }
+
+    private void OnPageZoomed(object? sender, EventArgs args)
+    {
+        ShowZoom();
+    }
+
+    private void OnZoomRequested(object? sender, ZoomRequest request)
+    {
+        if (_inView is not null)
+        {
+            PageView.ZoomBy(request);
+            return;
+        }
+
+        int width = request.Step == 0 ? UsualWidth : Math.Clamp(_width + request.Step, 0, Widths.Length - 1);
+        if (width == _width || _pages.Count == 0)
+        {
+            return;
+        }
+
+        // Keep the same pages in sight.
+        PdfPageItem? anchor = Chosen.FirstOrDefault() ?? (Grid.ItemsPanelRoot as ItemsWrapGrid is { FirstVisibleIndex: >= 0 and int first } ? _pages[first] : null);
+        _width = width;
+        foreach (PdfPageItem item in _pages)
+        {
+            item.Width = Widths[width];
+        }
+
+        if (anchor is not null)
+        {
+            Grid.UpdateLayout();
+            Grid.ScrollIntoView(anchor);
+        }
+
+        ShowZoom();
     }
 
     private void Number()
@@ -374,7 +492,7 @@ public sealed partial class EditPdfPage : Page
     {
         Saved.IsOpen = false;
         Workspace.HasUnsavedPages = false;
-        Workspace.Files.Clear();
+        Files.Clear();
     }
 
     private void OnGridKeyDown(object sender, KeyRoutedEventArgs args)
@@ -460,7 +578,7 @@ public sealed partial class EditPdfPage : Page
     private static async Task AddAsync(IEnumerable<string> paths)
     {
         string[] list = [.. paths.Where(path => path.Length > 0)];
-        Workspace.Files.Add(await Task.Run(() => list.Select(SelectedFile.Read).ToArray()));
+        Files.Add(await Task.Run(() => list.Select(SelectedFile.Read).ToArray()));
     }
 
     private void OnPageDoubleTapped(object sender, DoubleTappedRoutedEventArgs args)

@@ -16,6 +16,8 @@ public sealed partial class FileToolView : UserControl
     private ToolInfo? _tool;
     private bool _startsWhenLoaded;
 
+    private FileSelection Files => Workspace.FilesOf(_tool?.Id);
+
     public FileToolView()
     {
         InitializeComponent();
@@ -66,12 +68,14 @@ public sealed partial class FileToolView : UserControl
             return;
         }
 
-        bool running = Workspace.Jobs.IsRunning;
+        // Another tool can be at work. Its progress shows in the left bar, and this one waits for it.
+        bool isAnyRunning = Workspace.Jobs.IsRunning;
+        bool running = isAnyRunning && Workspace.Jobs.Tool == _tool.Id;
         RunButton.Visibility = running ? Visibility.Collapsed : Visibility.Visible;
         CancelButton.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
-        RunButton.IsEnabled = !running && Workspace.Files.Items.Any(NeedsWork);
+        RunButton.IsEnabled = !isAnyRunning && Files.Items.Any(NeedsWork);
         OptionsHost.IsEnabled = !running;
-        Summary.Text = running || (Workspace.Files.Items.Count > 0 && Workspace.Jobs.Tool == _tool.Id)
+        Summary.Text = running || (Files.Items.Count > 0 && Workspace.Jobs.Tool == _tool.Id)
             ? JobText.Summary(Workspace.Jobs)
             : "";
     }
@@ -79,7 +83,7 @@ public sealed partial class FileToolView : UserControl
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
         Workspace.Jobs.Changed += OnJobsChanged;
-        ((INotifyCollectionChanged)Workspace.Files.Items).CollectionChanged += OnFilesChanged;
+        ((INotifyCollectionChanged)Files.Items).CollectionChanged += OnFilesChanged;
         Refresh();
         if (_startsWhenLoaded)
         {
@@ -91,7 +95,7 @@ public sealed partial class FileToolView : UserControl
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
         Workspace.Jobs.Changed -= OnJobsChanged;
-        ((INotifyCollectionChanged)Workspace.Files.Items).CollectionChanged -= OnFilesChanged;
+        ((INotifyCollectionChanged)Files.Items).CollectionChanged -= OnFilesChanged;
     }
 
     private void OnJobsChanged(object? sender, EventArgs args)
@@ -110,8 +114,8 @@ public sealed partial class FileToolView : UserControl
     /// </summary>
     private bool NeedsWork(SelectedFile file)
     {
-        Job? job = Workspace.Jobs.Find(file);
-        if (job is null || job.Tool != _tool!.Id)
+        Job? job = Workspace.Jobs.Find(file, _tool!.Id);
+        if (job is null)
         {
             return true;
         }
@@ -124,6 +128,7 @@ public sealed partial class FileToolView : UserControl
         return job.Target != Target() || job.State switch
         {
             JobState.Skipped => false,
+            JobState.Failed when job.Problem == JobProblem.CannotReachSize => false,
             JobState.Done => !File.Exists(job.ResultPath),
             _ => true,
         };
@@ -136,7 +141,7 @@ public sealed partial class FileToolView : UserControl
 
     private async Task RunAsync()
     {
-        SelectedFile[] files = [.. Workspace.Files.Items.Where(NeedsWork)];
+        SelectedFile[] files = [.. Files.Items.Where(NeedsWork)];
         if (files.Length == 0 || Workspace.Jobs.IsRunning)
         {
             return;

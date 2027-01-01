@@ -2,6 +2,7 @@ using System.Collections.Specialized;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using WinUtilsPlus.App.Tools;
+using WinUtilsPlus.Core;
 
 namespace WinUtilsPlus.App.Pages;
 
@@ -9,6 +10,8 @@ namespace WinUtilsPlus.App.Pages;
 public sealed partial class HomePage : Page
 {
     private const double SpaceAroundTray = 72;
+
+    private static FileSelection Files => Workspace.FilesOf(null);
 
     public HomePage()
     {
@@ -18,13 +21,13 @@ public sealed partial class HomePage : Page
 
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        ((INotifyCollectionChanged)Workspace.Files.Items).CollectionChanged += OnFilesChanged;
+        ((INotifyCollectionChanged)Files.Items).CollectionChanged += OnFilesChanged;
         Refresh();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs args)
     {
-        ((INotifyCollectionChanged)Workspace.Files.Items).CollectionChanged -= OnFilesChanged;
+        ((INotifyCollectionChanged)Files.Items).CollectionChanged -= OnFilesChanged;
     }
 
     private void OnFilesChanged(object? sender, NotifyCollectionChangedEventArgs args)
@@ -40,15 +43,16 @@ public sealed partial class HomePage : Page
 
     private void Refresh()
     {
-        IReadOnlyList<ToolChoice> choices = ToolCatalog.For(Workspace.Files.Items);
+        IReadOnlyList<ToolChoice> choices = ToolCatalog.For(Files.Items);
         Tiles.ItemsSource = choices;
         Question.Text = Text.Get(choices.Count > 0 ? "HomeQuestion" : "HomeNoTools");
-        Choices.Visibility = Workspace.Files.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Choices.Visibility = Files.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnOpenTool(object sender, RoutedEventArgs args)
     {
         ToolInfo tool = (ToolInfo)((Button)sender).Tag;
+        Workspace.Give(tool.Id, Files.Items.Where(tool.IsFor));
         Frame.Navigate(tool.Page, tool);
     }
 }

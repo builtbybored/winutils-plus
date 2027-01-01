@@ -8,7 +8,9 @@ namespace WinUtilsPlus.App.Controls;
 /// <summary>A page in the grid, with its small picture while it is on screen.</summary>
 public sealed partial class PdfPageItem(PdfPage page, string file) : INotifyPropertyChanged
 {
-    private const int PictureSide = 340;
+    private const int SmallestPicture = 340;
+    private const int LargestPicture = 1600;
+    private const double Shape = 1.45;
 
     private object? _place;
     private int _number;
@@ -33,6 +35,25 @@ public sealed partial class PdfPageItem(PdfPage page, string file) : INotifyProp
             }
         }
     }
+
+    public double Width
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                Raise();
+                if (_place is not null)
+                {
+                    _ = DrawAsync();
+                }
+            }
+        }
+    } = 156;
+
+    public double Height => Width * Shape;
 
     public string Name => Text.Format("PageName", Number, File);
 
@@ -79,9 +100,12 @@ public sealed partial class PdfPageItem(PdfPage page, string file) : INotifyProp
     private async Task DrawAsync()
     {
         PdfPage page = Page;
+
+        // Twice as many dots as the tile is high stays sharp on a scaled screen.
+        int side = (int)Math.Clamp(Height * 2, SmallestPicture, LargestPicture);
         try
         {
-            PdfPicture? drawn = await Task.Run(() => _place is not null && Page == page ? PdfDrawing.Draw(page, PictureSide, PictureSide) : null);
+            PdfPicture? drawn = await Task.Run(() => _place is not null && Page == page ? PdfDrawing.Draw(page, side, side) : null);
             if (drawn is not null && _place is not null && Page == page)
             {
                 Picture = PdfPictures.Show(drawn);

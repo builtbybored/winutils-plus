@@ -15,6 +15,14 @@ namespace WinUtilsPlus.App.Controls;
 public sealed partial class PdfPageView : UserControl
 {
     private const int Sharpness = 1800;
+    private const int MostSharpness = 4800;
+    private const double SpaceAround = 32;
+    private const double ZoomStep = 1.25;
+    private const double SmallestZoom = 0.25;
+    private const double LargestZoom = 4;
+
+    // At 100%, a page is as large as on paper: 72 points and 96 screen units are both one inch.
+    private const double UnitsPerPoint = 96.0 / 72;
     private const double UsualTextSize = 14;
     private const double PenWidth = 1.8;
     private const double StepAside = 20;
@@ -26,6 +34,10 @@ public sealed partial class PdfPageView : UserControl
     private PdfMarkView? _selected;
     private Polyline? _line;
     private bool _isShowing;
+    private int _sharpness;
+
+    // Null fits the whole page in the window.
+    private double? _zoom;
 
     public PdfPageView()
     {
@@ -37,6 +49,21 @@ public sealed partial class PdfPageView : UserControl
 
     /// <summary>Raised with the changed page, or null when nothing should change.</summary>
     public event EventHandler<PdfPage?>? Closed;
+
+    public event EventHandler? ZoomChanged;
+
+    public double Zoom => _zoom ?? Fit;
+
+    public bool CanZoomIn => Zoom < LargestZoom;
+
+    public bool CanZoomOut => Zoom > SmallestZoom;
+
+    private double Fit => Paper.Width > 0 && Scroller.ActualWidth > 0
+        ? Math.Clamp(
+            Math.Min((Scroller.ActualWidth - (2 * SpaceAround)) / Paper.Width, (Scroller.ActualHeight - (2 * SpaceAround)) / Paper.Height) / UnitsPerPoint,
+            SmallestZoom,
+            LargestZoom)
+        : 1;
 
     private PdfColor Color => BlueChoice.IsChecked == true ? new(0x1D, 0x4F, 0xC4)
         : RedChoice.IsChecked == true ? new(0xC6, 0x28, 0x28)
@@ -53,9 +80,8 @@ public sealed partial class PdfPageView : UserControl
         Select(null);
 
         // Marks from before the page was turned can't be changed here, so they show as part of the page.
-        ILookup<bool, PdfMark> marks = page.Marks.ToLookup(mark => mark.Turns == page.Turns);
         List<PdfInk> ink = [];
-        foreach (PdfMark mark in marks[true])
+        foreach (PdfMark mark in page.Marks.Where(mark => mark.Turns == page.Turns))
         {
             switch (mark)
             {
@@ -79,8 +105,69 @@ public sealed partial class PdfPageView : UserControl
         }
 
         Picture.Source = null;
-        PdfPicture drawn = await Task.Run(() => PdfDrawing.Draw(page with { Marks = [.. marks[false]] }, Sharpness, Sharpness));
-        if (_page == page)
+        _zoom = null;
+        Resize();
+        await DrawAsync(page, Sharpness);
+    }
+
+    /// <summary>Keeps the same part of the page under the mouse, or in the middle when the mouse wasn't used.</summary>
+    public void ZoomBy(ZoomRequest request)
+    {
+        double before = Zoom;
+        _zoom = request.Step == 0 ? null : Math.Clamp(before * Math.Pow(ZoomStep, request.Step), SmallestZoom, LargestZoom);
+        Point center = request.Mouse?.GetCurrentPoint(Scroller).Position ?? new Point(Scroller.ActualWidth / 2, Scroller.ActualHeight / 2);
+        Point onPaper = Scroller.TransformToVisual(Paper).TransformPoint(center);
+        Resize();
+        Scroller.UpdateLayout();
+        Point moved = Paper.TransformToVisual(Scroller).TransformPoint(onPaper);
+        Scroller.ChangeView(
+            Scroller.HorizontalOffset + moved.X - center.X, Scroller.VerticalOffset + moved.Y - center.Y, null, disableAnimation: true);
+        _ = SharpenAsync();
+    }
+
+    private void Resize()
+    {
+        double size = Zoom * UnitsPerPoint;
+        Sheet.Width = Paper.Width * size;
+        Sheet.Height = Paper.Height * size;
+        Desk.MinWidth = Math.Max(Scroller.ActualWidth, Sheet.Width + (2 * SpaceAround));
+        Desk.MinHeight = Math.Max(Scroller.ActualHeight, Sheet.Height + (2 * SpaceAround));
+        ZoomChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnRoomChanged(object sender, SizeChangedEventArgs args)
+    {
+        if (_page is not null)
+        {
+            Resize();
+        }
+    }
+
+    /// <summary>Draws the page again with more dots when it is shown larger than it was drawn.</summary>
+    private async Task SharpenAsync()
+    {
+        double needed = Math.Max(Sheet.Width, Sheet.Height) * XamlRoot.RasterizationScale;
+        if (_page is not PdfPage page || needed <= _sharpness || _sharpness >= MostSharpness)
+        {
+            return;
+        }
+
+        try
+        {
+            await DrawAsync(page, (int)Math.Clamp(needed * ZoomStep, Sharpness, MostSharpness));
+        }
+        catch (Exception error) when (error is JobException or ObjectDisposedException)
+        {
+            // The picture that is there already still shows the page.
+        }
+    }
+
+    private async Task DrawAsync(PdfPage page, int sharpness)
+    {
+        _sharpness = sharpness;
+        PdfMark[] fixedMarks = [.. page.Marks.Where(mark => mark.Turns != page.Turns)];
+        PdfPicture drawn = await Task.Run(() => PdfDrawing.Draw(page with { Marks = fixedMarks }, sharpness, sharpness));
+        if (_page == page && _sharpness == sharpness)
         {
             Picture.Source = PdfPictures.Show(drawn);
         }
@@ -130,13 +217,21 @@ public sealed partial class PdfPageView : UserControl
     /// <summary>A new mark must not hide the last one.</summary>
     private Point FreePlace()
     {
-        Point place = new(Paper.Width * 0.3, Paper.Height * 0.3);
-        while (Marks.Children.Any(mark => Math.Abs(Canvas.GetLeft(mark) - place.X) < StepAside && Math.Abs(Canvas.GetTop(mark) - place.Y) < StepAside))
+        Point first = new(Paper.Width * 0.1, Paper.Height * 0.1);
+        for (double x = first.X; x < Paper.Width / 2; x += 3 * StepAside)
         {
-            place = new Point(place.X + StepAside, place.Y + StepAside);
+            for (double step = 0; first.Y + step < Paper.Height / 2; step += StepAside)
+            {
+                Point place = new(x + step, first.Y + step);
+                if (place.X < Paper.Width * 0.7 && !Marks.Children.Any(mark =>
+                    Math.Abs(Canvas.GetLeft(mark) - place.X) < StepAside && Math.Abs(Canvas.GetTop(mark) - place.Y) < StepAside))
+                {
+                    return place;
+                }
+            }
         }
 
-        return place;
+        return first;
     }
 
     private async void OnAddPicture(object sender, RoutedEventArgs args)
@@ -152,35 +247,31 @@ public sealed partial class PdfPageView : UserControl
             }
 
             PdfPage? page = _page;
-            if ((await picker.PickSingleFileAsync())?.Path is not { Length: > 0 } path)
+            string[] paths = [.. (await picker.PickMultipleFilesAsync()).Select(file => file.Path).Where(path => path.Length > 0)];
+            if (paths.Length == 0 || page != _page)
             {
                 return;
             }
 
-            PdfPicture picture = await Task.Run(() => PdfPicture.Read(path, CancellationToken.None));
-            if (page != _page)
-            {
-                return;
-            }
-
-            double width = Math.Min(Paper.Width * 0.4, picture.Width);
-            double height = width * picture.Height / picture.Width;
-            if (height > Paper.Height * 0.6)
-            {
-                width *= Paper.Height * 0.6 / height;
-                height = Paper.Height * 0.6;
-            }
-
-            Point place = FreePlace();
-            PdfMarkView mark = new(new PdfImage(0, place.X, place.Y, width, height, picture));
-            Add(mark);
-            mark.Loaded += (_, _) => mark.FocusInside();
-            Select(mark);
             Problem.Text = "";
-        }
-        catch (JobException error)
-        {
-            Problem.Text = Text.Get($"Problem{error.Problem}");
+            foreach (string path in paths)
+            {
+                try
+                {
+                    PdfPicture picture = await Task.Run(() => PdfPicture.Read(path, CancellationToken.None));
+                    if (page != _page)
+                    {
+                        return;
+                    }
+
+                    AddPicture(picture);
+                }
+                catch (JobException error)
+                {
+                    // The other pictures can still be added.
+                    Problem.Text = Text.Format("FileProblem", System.IO.Path.GetFileName(path), Text.Get($"Problem{error.Problem}"));
+                }
+            }
         }
         finally
         {
@@ -188,6 +279,22 @@ public sealed partial class PdfPageView : UserControl
         }
     }
 
+    private void AddPicture(PdfPicture picture)
+    {
+        double width = Math.Min(Paper.Width * 0.4, picture.Width);
+        double height = width * picture.Height / picture.Width;
+        if (height > Paper.Height * 0.6)
+        {
+            width *= Paper.Height * 0.6 / height;
+            height = Paper.Height * 0.6;
+        }
+
+        Point place = FreePlace();
+        PdfMarkView mark = new(new PdfImage(0, place.X, place.Y, width, height, picture));
+        Add(mark);
+        mark.Loaded += (_, _) => mark.FocusInside();
+        Select(mark);
+    }
     private void OnDrawChanged(object sender, RoutedEventArgs args)
     {
         bool isDrawing = DrawButton.IsChecked == true;

@@ -14,7 +14,7 @@ internal static class JobText
             JobState.Done when job.ResultSize is long after && job.File.Size is long before and > 0 => Text.Format(
                 "JobDoneSmaller", Path.GetFileName(job.ResultPath)!, FileSize.Format(after), (int)Math.Round(100 - (100d * after / before))),
             JobState.Done => Text.Format($"JobDone{job.Note}", Path.GetFileName(job.ResultPath)!),
-            JobState.Skipped when job.Problem == JobProblem.AlreadySmall => Text.Get("ProblemAlreadySmall"),
+            JobState.Skipped when job.Problem != JobProblem.AlreadyInFormat => Text.Get($"Problem{job.Problem}"),
             JobState.Skipped => Text.Format("JobSkipped", job.Target),
             JobState.Cancelled => Text.Get("JobCancelled"),
             _ => Text.Get($"Problem{job.Problem}"),

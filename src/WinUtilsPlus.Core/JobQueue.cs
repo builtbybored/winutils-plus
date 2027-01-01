@@ -12,7 +12,7 @@ public sealed class JobQueue
 
     public event EventHandler? Changed;
 
-    /// <summary>Every job, oldest first. A file appears once, with its latest job.</summary>
+    /// <summary>Every job, oldest first. A file appears once for each tool, with its latest job.</summary>
     public IReadOnlyList<Job> Jobs => _jobs;
 
     public bool IsRunning => _cancel is not null;
@@ -29,9 +29,9 @@ public sealed class JobQueue
     public int FinishedInBatch => _batch.Count(job => job.IsFinished);
 
     /// <summary>The job for this entry in the list. A file that was removed and added again starts fresh.</summary>
-    public Job? Find(SelectedFile file)
+    public Job? Find(SelectedFile file, string tool)
     {
-        return _jobs.Find(job => ReferenceEquals(job.File, file));
+        return _jobs.Find(job => ReferenceEquals(job.File, file) && job.Tool == tool);
     }
 
     public async Task RunAsync(IEnumerable<Job> jobs)
@@ -47,7 +47,7 @@ public sealed class JobQueue
             return;
         }
 
-        _jobs.RemoveAll(old => batch.Exists(job => IsSameFile(job.File, old.File)));
+        _jobs.RemoveAll(old => batch.Exists(job => job.Tool == old.Tool && IsSameFile(job.File, old.File)));
         _jobs.AddRange(batch);
         _batch = batch;
         WasCancelled = false;
@@ -88,9 +88,9 @@ public sealed class JobQueue
     }
 
     /// <summary>Takes a file out of the queue if its job has not started.</summary>
-    public void CancelWaiting(SelectedFile file)
+    public void CancelWaiting(SelectedFile file, string tool)
     {
-        if (Find(file) is { State: JobState.Waiting } job)
+        if (Find(file, tool) is { State: JobState.Waiting } job)
         {
             job.Cancel();
         }

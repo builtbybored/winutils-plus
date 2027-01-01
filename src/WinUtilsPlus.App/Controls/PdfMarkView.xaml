@@ -10,6 +10,7 @@
     <Grid
       x:Name="Body"
       Background="Transparent"
+      ManipulationMode="None"
       PointerMoved="OnPointerMoved"
       PointerPressed="OnMovePressed"
       PointerReleased="OnPointerReleased" />
@@ -29,6 +30,7 @@
       VerticalAlignment="Top"
       Background="{ThemeResource AccentTextBrush}"
       CornerRadius="4"
+      ManipulationMode="None"
       PointerMoved="OnPointerMoved"
       PointerPressed="OnMovePressed"
       PointerReleased="OnPointerReleased"
@@ -44,6 +46,7 @@
       VerticalAlignment="Bottom"
       Background="{ThemeResource AccentTextBrush}"
       CornerRadius="7"
+      ManipulationMode="None"
       PointerMoved="OnPointerMoved"
       PointerPressed="OnSizePressed"
       PointerReleased="OnPointerReleased"

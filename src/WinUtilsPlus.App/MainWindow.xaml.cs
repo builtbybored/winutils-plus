@@ -18,7 +18,7 @@ public sealed partial class MainWindow : Window
     private const int StartWidth = 1240;
     private const int StartHeight = 800;
     private const int MinWidth = 860;
-    private const int MinHeight = 660;
+    private const int MinHeight = 700;
 
     private static readonly TimeSpan TimeForMoreFiles = TimeSpan.FromMilliseconds(400);
 
@@ -78,22 +78,16 @@ public sealed partial class MainWindow : Window
             .Select(SelectedFile.Read)
             .ToArray());
 
-        // Work on just these files, unless that would disturb something that isn't finished.
-        bool isBusy = Workspace.Jobs.IsRunning || Workspace.HasUnsavedPages;
-        if (!isBusy)
-        {
-            Workspace.Files.Clear();
-        }
-
-        Workspace.Files.Add(files);
-        if (ToolCatalog.All.FirstOrDefault(tool => tool.Id == request.Tool) is not ToolInfo tool)
+        ToolInfo? tool = ToolCatalog.All.FirstOrDefault(tool => tool.Id == request.Tool);
+        Workspace.Give(tool?.Id, files);
+        if (tool is null)
         {
             PageFrame.Navigate(typeof(HomePage));
             return;
         }
 
         Open(tool);
-        (PageFrame.Content as IQuickTool)?.Use(request.Choice, request.StartsNow && !isBusy);
+        (PageFrame.Content as IQuickTool)?.Use(request.Choice, request.StartsNow && !Workspace.Jobs.IsRunning);
     }
 
     private void ApplyTheme()

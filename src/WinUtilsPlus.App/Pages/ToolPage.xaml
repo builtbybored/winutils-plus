@@ -39,6 +39,7 @@
       <!-- The grid keeps the list centered when the page is wider than the list may be. -->
       <Grid>
         <controls:FileTray
+          x:Name="Tray"
           MaxWidth="1040"
           Margin="32,28"
           VerticalAlignment="Top" />

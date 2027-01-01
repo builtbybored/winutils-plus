@@ -35,6 +35,39 @@
             GroupName="Level"
             Style="{StaticResource WideChoiceButton}"
             Tag="Smallest" />
+          <RadioButton
+            x:Name="CustomChoice"
+            x:Uid="CompressCustom"
+            Checked="OnLevelChecked"
+            GroupName="Level"
+            Style="{StaticResource WideChoiceButton}"
+            Tag="Custom" />
+        </StackPanel>
+        <StackPanel
+          x:Name="CustomSize"
+          Orientation="Horizontal"
+          Spacing="8"
+          Visibility="Collapsed">
+          <TextBlock x:Uid="CompressUnder" Style="{StaticResource SecondaryText}" />
+          <NumberBox
+            x:Name="SizeBox"
+            x:Uid="CompressSize"
+            MinWidth="96"
+            MinHeight="44"
+            Minimum="1"
+            ValidationMode="InvalidInputOverwritten"
+            ValueChanged="OnSizeChanged"
+            Value="500" />
+          <ComboBox
+            x:Name="UnitBox"
+            x:Uid="CompressUnit"
+            MinWidth="76"
+            MinHeight="44"
+            SelectedIndex="0"
+            SelectionChanged="OnUnitChanged">
+            <x:String>KB</x:String>
+            <x:String>MB</x:String>
+          </ComboBox>
         </StackPanel>
       </StackPanel>
     </controls:FileToolView.Options>

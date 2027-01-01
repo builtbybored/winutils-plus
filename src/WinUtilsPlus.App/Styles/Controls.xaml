@@ -159,6 +159,13 @@
     </Setter>
   </Style>
 
+  <Style x:Key="SelectionBox" TargetType="Border">
+    <Setter Property="Background" Value="{ThemeResource SelectionBoxBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource AccentTextBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="2" />
+  </Style>
+
   <Style x:Key="Card" TargetType="Border">
     <Setter Property="Background" Value="{ThemeResource CardBrush}" />
     <Setter Property="BorderBrush" Value="{ThemeResource LineBrush}" />

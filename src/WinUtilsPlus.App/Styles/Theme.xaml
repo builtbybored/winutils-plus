@@ -14,6 +14,7 @@
       <SolidColorBrush x:Key="GridViewItemSelectedBorderBrush" Color="#1D4FC4" />
       <SolidColorBrush x:Key="GridViewItemSelectedPointerOverBorderBrush" Color="#1D4FC4" />
       <SolidColorBrush x:Key="GridViewItemSelectedPressedBorderBrush" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="SelectionBoxBrush" Color="#331D4FC4" />
       <SolidColorBrush x:Key="FrameBrush" Color="#E9EEF6" />
       <SolidColorBrush x:Key="PaneBrush" Color="#F0F3F9" />
       <SolidColorBrush x:Key="PageBrush" Color="#FFFFFF" />
@@ -62,6 +63,7 @@
       <SolidColorBrush x:Key="GridViewItemSelectedBorderBrush" Color="#8FB4FF" />
       <SolidColorBrush x:Key="GridViewItemSelectedPointerOverBorderBrush" Color="#8FB4FF" />
       <SolidColorBrush x:Key="GridViewItemSelectedPressedBorderBrush" Color="#8FB4FF" />
+      <SolidColorBrush x:Key="SelectionBoxBrush" Color="#338FB4FF" />
       <SolidColorBrush x:Key="FrameBrush" Color="#0A1120" />
       <SolidColorBrush x:Key="PaneBrush" Color="#0E1729" />
       <SolidColorBrush x:Key="PageBrush" Color="#121D33" />
@@ -99,6 +101,7 @@
       <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPressedBrush" Color="#8FB4FF" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="HighContrast">
+      <SolidColorBrush x:Key="SelectionBoxBrush" Color="Transparent" />
       <SolidColorBrush x:Key="FrameBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="PaneBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="PageBrush" Color="{ThemeResource SystemColorWindowColor}" />

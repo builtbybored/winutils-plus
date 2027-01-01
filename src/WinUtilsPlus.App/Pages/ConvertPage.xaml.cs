@@ -31,7 +31,7 @@ public sealed partial class ConvertPage : Page, IQuickTool
     public void Use(string? choice, bool startsNow)
     {
         if (Formats.All.FirstOrDefault(format => format.Id == choice) is FileFormat format
-            && FileConverter.Default.Map.TargetsFor(Workspace.Files.Items).Contains(format))
+            && FileConverter.Default.Map.TargetsFor(Workspace.FilesOf("Convert").Items).Contains(format))
         {
             Choose(format);
         }
@@ -49,7 +49,7 @@ public sealed partial class ConvertPage : Page, IQuickTool
 
     private void OnMoreOpening(object? sender, object args)
     {
-        Picker.Show(FileConverter.Default.Map.TargetsFor(Workspace.Files.Items));
+        Picker.Show(FileConverter.Default.Map.TargetsFor(Workspace.FilesOf("Convert").Items));
     }
 
     private void OnFormatPicked(object? sender, FileFormat format)

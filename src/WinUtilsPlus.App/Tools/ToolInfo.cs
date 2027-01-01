@@ -8,7 +8,6 @@ public enum Section
     Home,
     Convert,
     Compress,
-    Shrink,
     Upscale,
     Background,
     Metadata,

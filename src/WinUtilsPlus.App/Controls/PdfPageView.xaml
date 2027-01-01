@@ -99,10 +99,20 @@
       </StackPanel>
     </Grid>
 
-    <Viewbox
+    <ScrollViewer
+      x:Name="Scroller"
       Grid.Row="1"
-      Margin="32,24"
-      PointerPressed="OnOutsidePressed">
+      HorizontalScrollBarVisibility="Auto"
+      HorizontalScrollMode="Auto"
+      SizeChanged="OnRoomChanged">
+      <Grid
+        x:Name="Desk"
+        Background="Transparent"
+        PointerPressed="OnOutsidePressed">
+    <Viewbox
+      x:Name="Sheet"
+      HorizontalAlignment="Center"
+      VerticalAlignment="Center">
       <Border
         BorderBrush="{ThemeResource DropLineBrush}"
         BorderThickness="1"
@@ -113,6 +123,7 @@
           <Canvas
             x:Name="Pad"
             Background="Transparent"
+            ManipulationMode="None"
             PointerMoved="OnPadMoved"
             PointerPressed="OnPadPressed"
             PointerReleased="OnPadReleased"
@@ -120,6 +131,8 @@
         </Grid>
       </Border>
     </Viewbox>
+      </Grid>
+    </ScrollViewer>
 
     <Grid
       Grid.Row="2"

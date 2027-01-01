@@ -34,6 +34,22 @@ public sealed partial class FileRow : UserControl
         set => SetValue(ToolProperty, value);
     }
 
+    public bool IsSelected
+    {
+        get;
+        set
+        {
+            field = value;
+            VisualStateManager.GoToState(this, value ? "Selected" : "NotSelected", useTransitions: false);
+            Refresh();
+        }
+    }
+
+    public void FocusDetails()
+    {
+        Details.Focus(FocusState.Pointer);
+    }
+
     private static void OnChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         ((FileRow)sender).Refresh();
@@ -62,12 +78,13 @@ public sealed partial class FileRow : UserControl
             return;
         }
 
-        Job? job = Workspace.Jobs.Find(file) is Job latest && latest.Tool == Tool ? latest : null;
+        Job? job = Tool is null ? null : Workspace.Jobs.Find(file, Tool);
         Status.Job = job;
         Status.Refresh();
         Size.Text = FileTray.DetailFor(file.Size, file.Kind);
         ShowButton.Visibility = job?.State == JobState.Done ? Visibility.Visible : Visibility.Collapsed;
-        AutomationProperties.SetName(Details, job is null ? file.Name : $"{file.Name}, {JobText.For(job)}");
+        string name = job is null ? file.Name : $"{file.Name}, {JobText.For(job)}";
+        AutomationProperties.SetName(Details, IsSelected ? Text.Format("SelectedName", name) : name);
         AutomationProperties.SetName(ShowButton, Text.Format("ShowResultOf", file.Name));
         AutomationProperties.SetName(RemoveButton, Text.Format("RemoveFile", file.Name));
     }

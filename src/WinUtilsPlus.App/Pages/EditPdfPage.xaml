@@ -25,6 +25,7 @@
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <Border Style="{StaticResource IconTile}">
         <FontIcon x:Name="ToolIcon" Style="{StaticResource AccentIcon}" />
@@ -36,6 +37,11 @@
         HorizontalAlignment="Right"
         AutomationProperties.LiveSetting="Polite"
         Style="{StaticResource SecondaryText}" />
+      <controls:ZoomBar
+        x:Name="Zoom"
+        Grid.Column="3"
+        VerticalAlignment="Center"
+        Requested="OnZoomRequested" />
     </Grid>
 
     <CommandBar
@@ -121,6 +127,7 @@
       <!-- The grid keeps the list centered when the page is wider than the list may be. -->
       <Grid>
         <controls:FileTray
+          x:Name="Tray"
           MaxWidth="1040"
           Margin="32,28"
           VerticalAlignment="Top" />
@@ -133,6 +140,7 @@
       Grid.Row="3"
       Padding="28,20"
       AllowDrop="True"
+      Background="Transparent"
       CanDragItems="True"
       CanReorderItems="True"
       ContainerContentChanging="OnPageShown"
@@ -145,11 +153,17 @@
       SelectionChanged="OnSelectionChanged"
       SelectionMode="Extended"
       Visibility="Collapsed">
+      <GridView.ItemContainerStyle>
+        <Style BasedOn="{StaticResource DefaultGridViewItemStyle}" TargetType="GridViewItem">
+          <!-- Room between the pages to start a selection box. -->
+          <Setter Property="Margin" Value="0,0,12,12" />
+        </Style>
+      </GridView.ItemContainerStyle>
       <GridView.ItemTemplate>
         <DataTemplate x:DataType="controls:PdfPageItem">
           <Grid
-            Width="164"
-            Height="226"
+            Width="{x:Bind Width, Mode=OneWay}"
+            Height="{x:Bind Height, Mode=OneWay}"
             Padding="8"
             RowSpacing="6">
             <Grid.RowDefinitions>
@@ -181,6 +195,7 @@
         </DataTemplate>
       </GridView.ItemTemplate>
     </GridView>
+    <Canvas x:Name="Overlay" Grid.Row="3" IsHitTestVisible="False" />
 
     <Grid
       x:Name="SaveBar"
@@ -261,6 +276,7 @@
       Grid.Row="1"
       Grid.RowSpan="4"
       Closed="OnPageClosed"
+      ZoomChanged="OnPageZoomed"
       Visibility="Collapsed" />
   </Grid>
 </Page>

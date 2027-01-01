@@ -14,6 +14,7 @@ public sealed partial class ToolPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         ToolInfo tool = (ToolInfo)e.Parameter;
+        Tray.Tool = tool.Id;
         ToolIcon.Glyph = tool.Glyph;
         ToolTitle.Text = tool.DisplayName;
         RunButton.Content = tool.DisplayName;
