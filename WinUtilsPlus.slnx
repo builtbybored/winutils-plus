@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WinUtilsPlus.App/WinUtilsPlus.App.csproj" />
+    <Project Path="src/WinUtilsPlus.Core/WinUtilsPlus.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WinUtilsPlus.Core.Tests/WinUtilsPlus.Core.Tests.csproj" />
+  </Folder>
+</Solution>
