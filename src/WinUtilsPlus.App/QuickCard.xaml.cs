@@ -9,7 +9,7 @@ using WinUtilsPlus.Core;
 
 namespace WinUtilsPlus.App;
 
-/// <summary>A small window at the bottom right that shows how a right-click action is going, and what went wrong.</summary>
+/// <summary>A small window at the bottom right that shows how a right-click action is going, and then what came of it.</summary>
 public sealed partial class QuickCard : Window
 {
     private const int CardWidth = 380;
@@ -17,14 +17,28 @@ public sealed partial class QuickCard : Window
     private const int Gap = 12;
     private const int MostProblems = 3;
 
+    private static readonly TimeSpan TimeToRead = TimeSpan.FromSeconds(6);
     private static readonly List<QuickCard> AllOpen = [];
 
     private readonly JobQueue _jobs;
+    private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _leave;
+    private bool _isSaved;
 
     public QuickCard(JobQueue jobs)
     {
         InitializeComponent();
         _jobs = jobs;
+        _leave = DispatcherQueue.CreateTimer();
+        _leave.Interval = TimeToRead;
+        _leave.IsRepeating = false;
+        _leave.Tick += (_, _) => Close();
+
+        // Good news from before makes room for this one.
+        foreach (QuickCard old in AllOpen.Where(card => card._isSaved).ToArray())
+        {
+            old.Close();
+        }
+
         Title = Text.Get("AppName");
         Root.RequestedTheme = Workspace.Theme;
         OverlappedPresenter presenter = OverlappedPresenter.Create();
@@ -47,12 +61,29 @@ public sealed partial class QuickCard : Window
 
     public static bool IsAnyOpen => AllOpen.Count > 0;
 
+    /// <summary>Says what was saved and offers to open it. Then the card leaves by itself.</summary>
+    public void ShowSaved()
+    {
+        _isSaved = true;
+        Job last = _jobs.Batch[^1];
+        bool isOne = _jobs.Batch.Count == 1;
+        Heading.Text = isOne ? Text.Get("QuickSaved") : JobText.Summary(_jobs);
+        Count.Text = "";
+        Working.Visibility = Progress.Visibility = CancelButton.Visibility = Visibility.Collapsed;
+        Saved.Visibility = DismissButton.Visibility = FolderButton.Visibility = Visibility.Visible;
+        Picture.File = SelectedFile.Read(last.ResultPath!);
+        SavedName.Text = isOne ? JobText.For(last) : Path.GetFileName(last.ResultPath);
+        ShowButton.Visibility = isOne && last.ResultFiles <= 1 ? Visibility.Visible : Visibility.Collapsed;
+        Announce(AutomationNotificationKind.ActionCompleted, $"{Heading.Text}. {SavedName.Text}");
+        _leave.Start();
+    }
+
     public void ShowProblems()
     {
         Job[] left = [.. _jobs.Batch.Where(job => job.State != JobState.Done)];
         Heading.Text = JobText.Summary(_jobs);
         Count.Text = "";
-        FileName.Visibility = Progress.Visibility = CancelButton.Visibility = Visibility.Collapsed;
+        Working.Visibility = Progress.Visibility = CancelButton.Visibility = Visibility.Collapsed;
         Problems.Visibility = CloseButton.Visibility = OpenButton.Visibility = Visibility.Visible;
         foreach (Job job in left.Take(MostProblems))
         {
@@ -66,8 +97,13 @@ public sealed partial class QuickCard : Window
 
         // The card never takes the keyboard, so tell screen readers about it.
         string words = string.Join(". ", Problems.Children.Cast<TextBlock>().Select(line => line.Text).Prepend(Heading.Text));
+        Announce(AutomationNotificationKind.ActionAborted, words);
+    }
+
+    private void Announce(AutomationNotificationKind kind, string words)
+    {
         FrameworkElementAutomationPeer.CreatePeerForElement(Heading).RaiseNotificationEvent(
-            AutomationNotificationKind.ActionAborted, AutomationNotificationProcessing.ImportantMostRecent, words, "QuickProblems");
+            kind, AutomationNotificationProcessing.ImportantMostRecent, words, "QuickResult");
     }
 
     private static TextBlock LineOf(string words)
@@ -134,6 +170,33 @@ public sealed partial class QuickCard : Window
         _jobs.Cancel();
     }
 
+    private void OnPointerEntered(object sender, RoutedEventArgs args)
+    {
+        _leave.Stop();
+    }
+
+    private void OnPointerExited(object sender, PointerRoutedEventArgs args)
+    {
+        if (_isSaved)
+        {
+            _leave.Start();
+        }
+    }
+
+    private async void OnShow(object sender, RoutedEventArgs args)
+    {
+        _leave.Stop();
+        await ResultViewer.OpenFileAsync(_jobs.Batch[^1].ResultPath!);
+        Close();
+    }
+
+    private async void OnFolder(object sender, RoutedEventArgs args)
+    {
+        _leave.Stop();
+        await ResultViewer.ShowFileAsync(_jobs.Batch[^1].ResultPath!);
+        Close();
+    }
+
     private void OnClose(object sender, RoutedEventArgs args)
     {
         Close();
@@ -160,6 +223,7 @@ public sealed partial class QuickCard : Window
 
     private void OnClosed(object sender, WindowEventArgs args)
     {
+        _leave.Stop();
         _jobs.Changed -= OnJobsChanged;
         AllOpen.Remove(this);
 

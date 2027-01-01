@@ -1,4 +1,3 @@
-using Microsoft.UI.Dispatching;
 using WinUtilsPlus.App.Tools;
 using WinUtilsPlus.Core;
 
@@ -7,8 +6,6 @@ namespace WinUtilsPlus.App.Launching;
 /// <summary>Does what the right-click menu asks for, one action after another, without opening the app.</summary>
 internal sealed class QuickJobs(Action<LaunchRequest> openApp)
 {
-    private static readonly TimeSpan TimeBeforeCard = TimeSpan.FromSeconds(2);
-
     private readonly Queue<(LaunchRequest Request, QuickWork Work)> _waiting = [];
     private bool _isRunning;
 
@@ -39,31 +36,21 @@ internal sealed class QuickJobs(Action<LaunchRequest> openApp)
     {
         SelectedFile[] files = await Task.Run(request.ReadFiles);
         JobQueue jobs = new();
-        QuickCard? card = null;
-        QuickCard Show()
-        {
-            QuickCard shown = new(jobs);
-            shown.Closed += (_, _) => FinishIfDone();
-            shown.OpenAppRequested += (_, left) => openApp(request with { StartsNow = false, Files = left });
-            return shown;
-        }
-
-        // Most files are done before anyone would wonder, and then nothing needs to show.
-        DispatcherQueueTimer timer = DispatcherQueue.GetForCurrentThread().CreateTimer();
-        timer.Interval = TimeBeforeCard;
-        timer.IsRepeating = false;
-        timer.Tick += (_, _) => card = Show();
-        timer.Start();
+        QuickCard card = new(jobs);
+        card.Closed += (_, _) => FinishIfDone();
+        card.OpenAppRequested += (_, left) => openApp(request with { StartsNow = false, Files = left });
         await jobs.RunAsync(files.Select(file => new Job(file, work.Target, cancel => work.Run(file, cancel)) { Tool = request.Tool! }));
-        timer.Stop();
-
-        if (!jobs.WasCancelled && jobs.Batch.Any(job => job.State != JobState.Done))
+        if (jobs.WasCancelled)
         {
-            (card ?? Show()).ShowProblems();
+            card.Close();
+        }
+        else if (jobs.Batch.All(job => job.State == JobState.Done))
+        {
+            card.ShowSaved();
         }
         else
         {
-            card?.Close();
+            card.ShowProblems();
         }
     }
 

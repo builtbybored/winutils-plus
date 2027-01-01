@@ -762,4 +762,16 @@
   <data name="QuickMore" xml:space="preserve">
     <value>And {0} more</value>
   </data>
+  <data name="QuickSaved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="QuickFolder.Content" xml:space="preserve">
+    <value>Show in folder</value>
+  </data>
+  <data name="QuickShow.Content" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="QuickDismiss.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Close</value>
+  </data>
 </root>
