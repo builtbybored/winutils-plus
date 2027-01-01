@@ -1,3 +1,5 @@
+using WinUtilsPlus.App.Pages;
+
 namespace WinUtilsPlus.App.Tools;
 
 public static class ToolCatalog
@@ -19,9 +21,12 @@ public static class ToolCatalog
         new(Section.Files, "\uE8B7"),
     ];
 
+    /// <summary>Kept apart because it sits at the bottom of the left bar.</summary>
+    public static SectionInfo Settings { get; } = new(Section.Settings, "\uE713");
+
     public static IReadOnlyList<ToolInfo> All { get; } =
     [
-        new("Convert", Section.Images, ConvertIcon),
+        new("Convert", Section.Images, ConvertIcon, typeof(ConvertPage)),
         new("Compress", Section.Images, CompressIcon),
         new("Shrink", Section.Images, ShrinkIcon),
         new("Upscale", Section.Images, "\uE740"),

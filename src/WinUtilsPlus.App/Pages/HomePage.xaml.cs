@@ -14,6 +14,7 @@ public sealed partial class HomePage : Page
 
     private void OnOpenTool(object sender, RoutedEventArgs args)
     {
-        Frame.Navigate(typeof(ToolPage), ((Button)sender).Tag);
+        ToolInfo tool = (ToolInfo)((Button)sender).Tag;
+        Frame.Navigate(tool.Page, tool);
     }
 }

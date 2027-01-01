@@ -2,6 +2,7 @@
   x:Class="WinUtilsPlus.App.MainWindow"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:WinUtilsPlus.App.Controls"
   xmlns:tools="using:WinUtilsPlus.App.Tools"
   Title="WinUtils Plus">
   <Grid x:Name="Root" Background="{ThemeResource FrameBrush}" Loaded="OnLoaded">
@@ -52,29 +53,44 @@
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
 
-      <ListView
-        x:Name="SectionBar"
-        x:Uid="SectionBar"
-        MinWidth="80"
-        Padding="4,8"
-        SelectionChanged="OnSectionChanged">
-        <ListView.ItemContainerStyle>
-          <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.Resources>
+          <Style x:Key="SectionItem" BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
             <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="MinHeight" Value="64" />
-            <Setter Property="Padding" Value="8" />
+            <Setter Property="MinHeight" Value="56" />
+            <Setter Property="Padding" Value="8,6" />
             <Setter Property="Foreground" Value="{ThemeResource SecondaryTextBrush}" />
           </Style>
-        </ListView.ItemContainerStyle>
-        <ListView.ItemTemplate>
-          <DataTemplate x:DataType="tools:SectionInfo">
+          <DataTemplate x:Key="SectionTemplate" x:DataType="tools:SectionInfo">
             <StackPanel VerticalAlignment="Center" Spacing="5">
               <FontIcon FontSize="20" Glyph="{x:Bind Glyph}" />
               <TextBlock HorizontalAlignment="Center" FontSize="13" Text="{x:Bind Label}" />
             </StackPanel>
           </DataTemplate>
-        </ListView.ItemTemplate>
-      </ListView>
+        </Grid.Resources>
+        <ListView
+          x:Name="SectionBar"
+          x:Uid="SectionBar"
+          MinWidth="80"
+          Padding="4,8"
+          ItemContainerStyle="{StaticResource SectionItem}"
+          ItemTemplate="{StaticResource SectionTemplate}"
+          SelectionChanged="OnSectionChanged" />
+        <controls:JobIndicator x:Name="Jobs" Grid.Row="1" OpenRequested="OnOpenJobs" />
+        <ListView
+          x:Name="SettingsBar"
+          x:Uid="SettingsBar"
+          Grid.Row="2"
+          Padding="4,0,4,8"
+          ItemContainerStyle="{StaticResource SectionItem}"
+          ItemTemplate="{StaticResource SectionTemplate}"
+          SelectionChanged="OnSettingsSelected" />
+      </Grid>
 
       <Border
         Grid.Column="1"
