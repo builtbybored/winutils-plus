@@ -21,6 +21,15 @@
       <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
       <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
       <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#1843A8" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#143A91" />
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#1843A8" />
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#143A91" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
       <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#FFFFFF" />
       <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#FFFFFF" />
       <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#FFFFFF" />
@@ -49,6 +58,15 @@
       <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
       <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
       <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#2D5FD6" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#3768DE" />
+      <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#2450B5" />
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#2D5FD6" />
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#3768DE" />
+      <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#2450B5" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
       <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#1B2B4D" />
       <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#1B2B4D" />
       <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#1B2B4D" />

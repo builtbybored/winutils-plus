@@ -67,6 +67,21 @@ public class ImageConverterTests
     }
 
     [TestMethod]
+    public void A_chosen_folder_is_used_as_it_is_and_never_removed()
+    {
+        using TemporaryFolder folder = new();
+        using TemporaryFolder chosen = new();
+        ResultFolder results = new(chosen.FullPath);
+
+        results.RemoveIfEmpty();
+        string result = ImageConverter.Convert(
+            WriteImage(folder, "photo.png", MagickColors.Orange), ImageTarget.Jpg, CancellationToken.None, results);
+
+        Assert.AreEqual(chosen.PathOf("photo.jpg"), result);
+        Assert.HasCount(1, folder.FileNames);
+    }
+
+    [TestMethod]
     public void A_folder_with_something_in_it_is_never_removed()
     {
         using TemporaryFolder folder = new();

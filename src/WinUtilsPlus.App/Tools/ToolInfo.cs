@@ -10,6 +10,7 @@ public enum Section
     Media,
     Storage,
     Files,
+    Settings,
 }
 
 /// <summary>One entry in the left bar. Icons come from the Segoe Fluent Icons font in Windows 11.</summary>

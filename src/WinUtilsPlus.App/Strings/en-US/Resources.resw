@@ -208,7 +208,7 @@
     <value>Can't open this file. Close other apps that use it, then try again.</value>
   </data>
   <data name="ProblemCannotSave" xml:space="preserve">
-    <value>Can't save in this folder. Copy the file to another folder, then try again.</value>
+    <value>Can't save in this folder. Choose another one in Settings, then try again.</value>
   </data>
   <data name="ProblemDiskFull" xml:space="preserve">
     <value>The disk is full. Free some space, then try again.</value>
@@ -245,5 +245,53 @@
   </data>
   <data name="ResultFolderName" xml:space="preserve">
     <value>Converted to {0}</value>
+  </data>
+  <data name="SettingsBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SectionSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsTitle.Text" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsLook.Text" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="SettingsTheme.Text" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="ThemeSystem.Content" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="ThemeLight.Content" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="ThemeDark.Content" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="SettingsSaving.Text" xml:space="preserve">
+    <value>Saving</value>
+  </data>
+  <data name="SettingsSaveTo.Text" xml:space="preserve">
+    <value>Save files to</value>
+  </data>
+  <data name="SaveOriginal.Content" xml:space="preserve">
+    <value>Same as original</value>
+  </data>
+  <data name="SaveFolder.Content" xml:space="preserve">
+    <value>One folder</value>
+  </data>
+  <data name="SaveAsk.Content" xml:space="preserve">
+    <value>Ask every time</value>
+  </data>
+  <data name="ChangeFolder.Content" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="SettingsGroup.Text" xml:space="preserve">
+    <value>Put several files in a new folder</value>
+  </data>
+  <data name="SettingsOpen.Text" xml:space="preserve">
+    <value>Open the folder when done</value>
   </data>
 </root>

@@ -97,15 +97,32 @@ public sealed partial class ConvertPage : Page
     {
         ImageTarget target = Enum.Parse<ImageTarget>((string)Format.Tag);
         string name = TargetName;
+        AppSettings settings = Workspace.Settings;
+        string? chosen = null;
+        if (settings.SaveTo != SaveChoice.Original)
+        {
+            // Ask as well when the saved folder is gone, such as on a USB drive that was taken out.
+            ConvertButton.IsEnabled = false;
+            chosen = settings.SaveTo == SaveChoice.Folder && Directory.Exists(settings.SaveFolder)
+                ? settings.SaveFolder
+                : await FolderPrompt.AskAsync(XamlRoot);
+            Refresh();
+            if (chosen is null)
+            {
+                return;
+            }
+        }
+
         SelectedFile[] files = [.. Workspace.Files.Items.Where(NeedsWork)];
         if (files.Length == 0)
         {
             return;
         }
 
-        // Several results go into one new folder beside the first file.
-        ResultFolder? folder = files.Length > 1
-            ? new ResultFolder(Path.GetDirectoryName(files[0].FullPath) ?? files[0].FullPath, Text.Format("ResultFolderName", name))
+        bool grouped = files.Length > 1 && settings.GroupResults;
+        string parent = chosen ?? Path.GetDirectoryName(files[0].FullPath) ?? files[0].FullPath;
+        ResultFolder? folder = grouped ? new ResultFolder(parent, Text.Format("ResultFolderName", name))
+            : chosen is not null ? new ResultFolder(chosen)
             : null;
         Job[] jobs =
         [
@@ -124,11 +141,12 @@ public sealed partial class ConvertPage : Page
             FrameworkElementAutomationPeer.FromElement(Summary)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
         }
 
-        if (!Workspace.Jobs.WasCancelled && jobs.FirstOrDefault(job => job.State == JobState.Done)?.ResultPath is string result)
+        if (settings.OpenWhenDone && !Workspace.Jobs.WasCancelled
+            && jobs.FirstOrDefault(job => job.State == JobState.Done)?.ResultPath is string result)
         {
-            await (folder is null
-                ? ResultViewer.ShowFileAsync(result)
-                : ResultViewer.ShowFolderAsync(Path.GetDirectoryName(result)!));
+            await (grouped
+                ? ResultViewer.ShowFolderAsync(Path.GetDirectoryName(result)!)
+                : ResultViewer.ShowFileAsync(result));
         }
     }
 

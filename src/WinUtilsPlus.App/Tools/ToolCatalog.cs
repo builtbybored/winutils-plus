@@ -21,6 +21,9 @@ public static class ToolCatalog
         new(Section.Files, "\uE8B7"),
     ];
 
+    /// <summary>Kept apart because it sits at the bottom of the left bar.</summary>
+    public static SectionInfo Settings { get; } = new(Section.Settings, "\uE713");
+
     public static IReadOnlyList<ToolInfo> All { get; } =
     [
         new("Convert", Section.Images, ConvertIcon, typeof(ConvertPage)),

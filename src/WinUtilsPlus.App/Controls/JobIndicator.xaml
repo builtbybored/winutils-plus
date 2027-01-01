@@ -7,7 +7,7 @@
   <Button
     x:Name="OpenButton"
     MinHeight="64"
-    Margin="4,0,4,8"
+    Margin="4,0"
     Padding="4,8"
     HorizontalAlignment="Stretch"
     AutomationProperties.LiveSetting="Polite"

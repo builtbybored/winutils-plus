@@ -1,17 +1,22 @@
 namespace WinUtilsPlus.Core;
 
 /// <summary>
-/// A new folder that collects the results of several files. It is made when the first result is ready,
+/// The folder results are saved in. With a name, it is a new folder that is made when the first result is ready,
 /// so a batch with no results leaves no empty folder behind.
 /// </summary>
-/// <param name="parent">The folder to make it in.</param>
-/// <param name="name">Its name. A number is added if the name is taken.</param>
-public sealed class ResultFolder(string parent, string name)
+/// <param name="parent">The folder to make it in, or to save straight into when there is no name.</param>
+/// <param name="name">The name of the new folder. A number is added if the name is taken.</param>
+public sealed class ResultFolder(string parent, string? name = null)
 {
     private string? _path;
 
     internal string Open()
     {
+        if (name is null)
+        {
+            return parent;
+        }
+
         if (_path is null)
         {
             string path = Path.Combine(parent, name);

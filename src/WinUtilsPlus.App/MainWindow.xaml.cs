@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Navigation;
 using Windows.Graphics;
 using WinUtilsPlus.App.Pages;
 using WinUtilsPlus.App.Tools;
+using WinUtilsPlus.Core;
 
 namespace WinUtilsPlus.App;
 
@@ -14,7 +15,7 @@ public sealed partial class MainWindow : Window
     private const int StartWidth = 1240;
     private const int StartHeight = 800;
     private const int MinWidth = 860;
-    private const int MinHeight = 560;
+    private const int MinHeight = 600;
 
     private bool _showingPage;
 
@@ -24,10 +25,22 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
-        AppWindow.TitleBar.PreferredTheme = TitleBarTheme.UseDefaultAppMode;
         AppWindow.Closing += OnClosing;
         SectionBar.ItemsSource = ToolCatalog.Sections;
+        SettingsBar.ItemsSource = new[] { ToolCatalog.Settings };
+        Workspace.SettingsChanged += (_, _) => ApplyTheme();
+        ApplyTheme();
         PageFrame.Navigate(typeof(HomePage));
+    }
+
+    private void ApplyTheme()
+    {
+        (Root.RequestedTheme, AppWindow.TitleBar.PreferredTheme) = Workspace.Settings.Theme switch
+        {
+            ThemeChoice.Light => (ElementTheme.Light, TitleBarTheme.Light),
+            ThemeChoice.Dark => (ElementTheme.Dark, TitleBarTheme.Dark),
+            _ => (ElementTheme.Default, TitleBarTheme.UseDefaultAppMode),
+        };
     }
 
     private void OnLoaded(object sender, RoutedEventArgs args)
@@ -51,6 +64,7 @@ public sealed partial class MainWindow : Window
     private void OnNavigated(object sender, NavigationEventArgs args)
     {
         ToolInfo? tool = args.Parameter as ToolInfo;
+        bool isSettings = args.SourcePageType == typeof(SettingsPage);
         Section section = tool?.Section ?? Section.Home;
         SectionInfo current = ToolCatalog.Sections.Single(item => item.Section == section);
 
@@ -61,7 +75,8 @@ public sealed partial class MainWindow : Window
             ToolList.ItemsSource = ToolCatalog.In(section);
         }
 
-        SectionBar.SelectedItem = current;
+        SectionBar.SelectedItem = isSettings ? null : current;
+        SettingsBar.SelectedItem = isSettings ? ToolCatalog.Settings : null;
         ToolList.SelectedItem = tool;
         _showingPage = false;
 
@@ -114,6 +129,14 @@ public sealed partial class MainWindow : Window
         else
         {
             Open(ToolCatalog.In(current.Section)[0]);
+        }
+    }
+
+    private void OnSettingsSelected(object sender, SelectionChangedEventArgs args)
+    {
+        if (!_showingPage && SettingsBar.SelectedItem is not null)
+        {
+            PageFrame.Navigate(typeof(SettingsPage));
         }
     }
 

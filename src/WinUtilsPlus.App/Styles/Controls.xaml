@@ -120,11 +120,29 @@
               x:Name="Label"
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
+              Margin="{TemplateBinding Padding}"
               Foreground="{TemplateBinding Foreground}" />
           </Grid>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+  </Style>
+  <Style x:Key="WideChoiceButton" TargetType="RadioButton" BasedOn="{StaticResource ChoiceButton}">
+    <Setter Property="Padding" Value="16,0" />
+  </Style>
+
+  <Style x:Key="Card" TargetType="Border">
+    <Setter Property="Background" Value="{ThemeResource CardBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+  <Style x:Key="CardLine" TargetType="Grid">
+    <Setter Property="MinHeight" Value="60" />
+    <Setter Property="Padding" Value="20,8" />
+    <Setter Property="ColumnSpacing" Value="12" />
+    <Setter Property="BorderBrush" Value="{ThemeResource LineBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
   </Style>
 
   <Style x:Key="StatusNeutral" TargetType="UserControl">
