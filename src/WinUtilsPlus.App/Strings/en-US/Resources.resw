@@ -165,4 +165,82 @@
   <data name="DetailFolder" xml:space="preserve">
     <value>Folder</value>
   </data>
+  <data name="ConvertTo.Text" xml:space="preserve">
+    <value>Convert to</value>
+  </data>
+  <data name="CancelJobs.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ShowResult.Content" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="ShowResultOf" xml:space="preserve">
+    <value>Show the converted copy of {0}</value>
+  </data>
+  <data name="JobWaiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="JobRunning" xml:space="preserve">
+    <value>Converting to {0}</value>
+  </data>
+  <data name="JobDone" xml:space="preserve">
+    <value>Saved as {0}</value>
+  </data>
+  <data name="JobSkipped" xml:space="preserve">
+    <value>Already a {0}</value>
+  </data>
+  <data name="JobCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="ProblemNotSupported" xml:space="preserve">
+    <value>Not a JPG, PNG, WebP or HEIC picture.</value>
+  </data>
+  <data name="ProblemAnimated" xml:space="preserve">
+    <value>Can't convert animated pictures yet.</value>
+  </data>
+  <data name="ProblemDamaged" xml:space="preserve">
+    <value>This file looks damaged. Try another copy.</value>
+  </data>
+  <data name="ProblemMissing" xml:space="preserve">
+    <value>File not found. If it moved, add it again.</value>
+  </data>
+  <data name="ProblemCannotOpen" xml:space="preserve">
+    <value>Can't open this file. Close other apps that use it, then try again.</value>
+  </data>
+  <data name="ProblemCannotSave" xml:space="preserve">
+    <value>Can't save in this folder. Copy the file to another folder, then try again.</value>
+  </data>
+  <data name="ProblemDiskFull" xml:space="preserve">
+    <value>The disk is full. Free some space, then try again.</value>
+  </data>
+  <data name="ProblemUnknown" xml:space="preserve">
+    <value>Something went wrong. Try again.</value>
+  </data>
+  <data name="BatchRunning" xml:space="preserve">
+    <value>{0} of {1} done</value>
+  </data>
+  <data name="BatchSaved" xml:space="preserve">
+    <value>{0} saved</value>
+  </data>
+  <data name="BatchSkipped" xml:space="preserve">
+    <value>{0} skipped</value>
+  </data>
+  <data name="BatchFailed" xml:space="preserve">
+    <value>{0} failed</value>
+  </data>
+  <data name="BatchCancelled" xml:space="preserve">
+    <value>{0} cancelled</value>
+  </data>
+  <data name="IndicatorRunning" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="IndicatorDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="IndicatorName" xml:space="preserve">
+    <value>{0}. Open Convert</value>
+  </data>
+  <data name="MoreJobs" xml:space="preserve">
+    <value>and {0} more</value>
+  </data>
 </root>

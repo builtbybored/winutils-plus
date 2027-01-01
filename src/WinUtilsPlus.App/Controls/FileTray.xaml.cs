@@ -11,7 +11,7 @@ namespace WinUtilsPlus.App.Controls;
 /// <summary>Where files are dropped, listed, added and removed. Every page shows the same files.</summary>
 public sealed partial class FileTray : UserControl
 {
-    private static readonly FileSelection Files = new();
+    private static FileSelection Files => Workspace.Files;
 
     public FileTray()
     {
@@ -19,6 +19,9 @@ public sealed partial class FileTray : UserControl
         FileRows.ItemsSource = Files.Items;
         Refresh();
     }
+
+    /// <summary>Whether each file also shows how its job is going.</summary>
+    public bool ShowsJobs { get; set; }
 
     public static string GlyphFor(FileKind kind)
     {
@@ -37,11 +40,6 @@ public sealed partial class FileTray : UserControl
     public static string DetailFor(long? size, FileKind kind)
     {
         return size is long bytes ? FileSize.Format(bytes) : Text.Get(kind == FileKind.Folder ? "Folder" : "CannotRead");
-    }
-
-    public static string RemoveNameFor(string name)
-    {
-        return Text.Format("RemoveFile", name);
     }
 
     private void OnLoaded(object sender, RoutedEventArgs args)
@@ -92,15 +90,31 @@ public sealed partial class FileTray : UserControl
         Announce();
     }
 
-    private void OnRemove(object sender, RoutedEventArgs args)
+    private void OnRowPrepared(ItemsRepeater sender, ItemsRepeaterElementPreparedEventArgs args)
     {
-        Files.Remove((SelectedFile)((Button)sender).Tag);
+        ((FileRow)args.Element).ShowsJob = ShowsJobs;
+    }
+
+    private void OnRemove(object? sender, EventArgs args)
+    {
+        if (((FileRow)sender!).File is not SelectedFile file)
+        {
+            return;
+        }
+
+        Workspace.Jobs.CancelWaiting(file);
+        Files.Remove(file);
         FocusMainAction();
         Announce();
     }
 
     private void OnClear(object sender, RoutedEventArgs args)
     {
+        foreach (SelectedFile file in Files.Items)
+        {
+            Workspace.Jobs.CancelWaiting(file);
+        }
+
         Files.Clear();
         FocusMainAction();
     }

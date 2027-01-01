@@ -1,3 +1,5 @@
+using WinUtilsPlus.App.Pages;
+
 namespace WinUtilsPlus.App.Tools;
 
 public static class ToolCatalog
@@ -21,7 +23,7 @@ public static class ToolCatalog
 
     public static IReadOnlyList<ToolInfo> All { get; } =
     [
-        new("Convert", Section.Images, ConvertIcon),
+        new("Convert", Section.Images, ConvertIcon, typeof(ConvertPage)),
         new("Compress", Section.Images, CompressIcon),
         new("Shrink", Section.Images, ShrinkIcon),
         new("Upscale", Section.Images, "\uE740"),

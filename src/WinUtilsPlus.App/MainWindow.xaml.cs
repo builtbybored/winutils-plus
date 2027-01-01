@@ -25,6 +25,7 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         AppWindow.TitleBar.PreferredTheme = TitleBarTheme.UseDefaultAppMode;
+        AppWindow.Closing += OnClosing;
         SectionBar.ItemsSource = ToolCatalog.Sections;
         PageFrame.Navigate(typeof(HomePage));
     }
@@ -66,6 +67,37 @@ public sealed partial class MainWindow : Window
 
         ToolPane.Visibility = tool is null ? Visibility.Collapsed : Visibility.Visible;
         AppTitleBar.IsBackButtonEnabled = PageFrame.CanGoBack;
+        Jobs.IsToolOpen = args.SourcePageType == typeof(ConvertPage);
+    }
+
+    private void Open(ToolInfo tool)
+    {
+        PageFrame.Navigate(tool.Page, tool);
+    }
+
+    private void OnOpenJobs(object? sender, EventArgs args)
+    {
+        Open(ToolCatalog.All.Single(tool => tool.Page == typeof(ConvertPage)));
+    }
+
+    /// <summary>Stops a running job cleanly first, so no half-written file is left behind.</summary>
+    private void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (!Workspace.Jobs.IsRunning)
+        {
+            return;
+        }
+
+        args.Cancel = true;
+        sender.Hide();
+        Workspace.Jobs.Changed += (_, _) =>
+        {
+            if (!Workspace.Jobs.IsRunning)
+            {
+                Close();
+            }
+        };
+        Workspace.Jobs.Cancel();
     }
 
     private void OnSectionChanged(object sender, SelectionChangedEventArgs args)
@@ -81,7 +113,7 @@ public sealed partial class MainWindow : Window
         }
         else
         {
-            PageFrame.Navigate(typeof(ToolPage), ToolCatalog.In(current.Section)[0]);
+            Open(ToolCatalog.In(current.Section)[0]);
         }
     }
 
@@ -89,7 +121,7 @@ public sealed partial class MainWindow : Window
     {
         if (!_showingPage && ToolList.SelectedItem is ToolInfo tool)
         {
-            PageFrame.Navigate(typeof(ToolPage), tool);
+            Open(tool);
         }
     }
 
@@ -120,7 +152,7 @@ public sealed partial class MainWindow : Window
         if (tool is not null)
         {
             sender.Text = "";
-            PageFrame.Navigate(typeof(ToolPage), tool);
+            Open(tool);
         }
     }
 

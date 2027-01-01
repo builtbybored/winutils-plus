@@ -1,3 +1,5 @@
+using WinUtilsPlus.App.Pages;
+
 namespace WinUtilsPlus.App.Tools;
 
 public enum Section
@@ -26,7 +28,8 @@ public sealed class SectionInfo(Section section, string glyph)
     }
 }
 
-public sealed class ToolInfo(string id, Section section, string glyph)
+/// <param name="page">The page that runs the tool, or null while the tool is coming soon.</param>
+public sealed class ToolInfo(string id, Section section, string glyph, Type? page = null)
 {
     public string Id { get; } = id;
 
@@ -34,11 +37,13 @@ public sealed class ToolInfo(string id, Section section, string glyph)
 
     public string Glyph { get; } = glyph;
 
+    public Type Page { get; } = page ?? typeof(ToolPage);
+
     public string DisplayName => Text.Get($"Tool{Id}");
 
     public string SectionName => Text.Get($"Section{Section}");
 
-    public string AccessibleName => Text.Format("ComingSoonAccessibleName", DisplayName);
+    public string AccessibleName => Page == typeof(ToolPage) ? Text.Format("ComingSoonAccessibleName", DisplayName) : DisplayName;
 
     /// <summary>Screen readers use this as the name of the list item.</summary>
     public override string ToString()
