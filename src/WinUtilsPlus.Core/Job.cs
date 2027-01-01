@@ -17,7 +17,6 @@ public enum JobProblem
     None,
     AlreadyInFormat,
     NotSupported,
-    Animated,
     Damaged,
     Missing,
     CannotOpen,
@@ -25,6 +24,16 @@ public enum JobProblem
     DiskFull,
     Unknown,
 }
+
+/// <summary>Something worth knowing about a result that did work.</summary>
+public enum JobNote
+{
+    None,
+    FirstFrame,
+    FirstPage,
+}
+
+public sealed record JobResult(string Path, JobNote Note = JobNote.None);
 
 /// <summary>Thrown by a tool to say why it can't finish a file.</summary>
 public sealed class JobException(JobProblem problem, Exception? cause = null) : Exception(problem.ToString(), cause)
@@ -34,8 +43,8 @@ public sealed class JobException(JobProblem problem, Exception? cause = null) : 
 
 /// <summary>One file going through one tool.</summary>
 /// <param name="target">What the file is turned into, such as "JPG".</param>
-/// <param name="work">Does the work and returns the path of the result.</param>
-public sealed class Job(SelectedFile file, string target, Func<CancellationToken, string> work) : INotifyPropertyChanged
+/// <param name="work">Does the work and returns the result.</param>
+public sealed class Job(SelectedFile file, string target, Func<CancellationToken, JobResult> work) : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -49,6 +58,8 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
 
     public string? ResultPath { get; private set; }
 
+    public JobNote Note { get; private set; }
+
     public bool IsFinished => State is not (JobState.Waiting or JobState.Running);
 
     internal void Cancel()
@@ -61,7 +72,7 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
         Set(JobState.Running);
         try
         {
-            ResultPath = await Task.Run(() => work(cancel), cancel);
+            (ResultPath, Note) = await Task.Run(() => work(cancel), cancel);
             Set(JobState.Done);
         }
         catch (OperationCanceledException)

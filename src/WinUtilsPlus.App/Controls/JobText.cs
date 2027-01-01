@@ -11,7 +11,7 @@ internal static class JobText
         {
             JobState.Waiting => Text.Get("JobWaiting"),
             JobState.Running => Text.Format("JobRunning", job.Target),
-            JobState.Done => Text.Format("JobDone", Path.GetFileName(job.ResultPath)!),
+            JobState.Done => Text.Format($"JobDone{job.Note}", Path.GetFileName(job.ResultPath)!),
             JobState.Skipped => Text.Format("JobSkipped", job.Target),
             JobState.Cancelled => Text.Get("JobCancelled"),
             _ => Text.Get($"Problem{job.Problem}"),

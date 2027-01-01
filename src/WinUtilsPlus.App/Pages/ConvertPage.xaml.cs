@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Navigation;
 using WinUtilsPlus.App.Controls;
 using WinUtilsPlus.App.Tools;
 using WinUtilsPlus.Core;
+using WinUtilsPlus.Core.Converting;
 
 namespace WinUtilsPlus.App.Pages;
 
@@ -14,11 +15,14 @@ public sealed partial class ConvertPage : Page
     public ConvertPage()
     {
         InitializeComponent();
+        JpgChoice.Content = Formats.Jpg;
+        PngChoice.Content = Formats.Png;
+        WebPChoice.Content = Formats.WebP;
+        PdfChoice.Content = Formats.Pdf;
+        JpgChoice.IsChecked = true;
     }
 
-    private RadioButton Format => Formats.Children.Cast<RadioButton>().First(button => button.IsChecked == true);
-
-    private string TargetName => (string)Format.Content;
+    private FileFormat Target => (FileFormat)Choices.Children.OfType<RadioButton>().First(choice => choice.IsChecked == true).Content;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -51,6 +55,28 @@ public sealed partial class ConvertPage : Page
         Refresh();
     }
 
+    private void OnMoreOpening(object? sender, object args)
+    {
+        Picker.Show(FileConverter.Default.Map.TargetsFor(Workspace.Files.Items));
+    }
+
+    private void OnFormatPicked(object? sender, FileFormat format)
+    {
+        MoreFlyout.Hide();
+        RadioButton? choice = Choices.Children.OfType<RadioButton>()
+            .FirstOrDefault(choice => choice != OtherChoice && format.Equals(choice.Content));
+        if (choice is null)
+        {
+            // Formats from the list get a button of their own beside the everyday ones.
+            choice = OtherChoice;
+            OtherChoice.Content = format;
+            OtherChoice.Visibility = Visibility.Visible;
+        }
+
+        choice.IsChecked = true;
+        Refresh();
+    }
+
     private void OnFormatChecked(object sender, RoutedEventArgs args)
     {
         if (IsLoaded)
@@ -65,10 +91,12 @@ public sealed partial class ConvertPage : Page
         ConvertButton.Visibility = running ? Visibility.Collapsed : Visibility.Visible;
         CancelButton.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
         ConvertButton.IsEnabled = !running && Workspace.Files.Items.Any(NeedsWork);
-        foreach (RadioButton button in Formats.Children.Cast<RadioButton>())
+        foreach (Control choice in Choices.Children.Cast<Control>())
         {
-            button.IsEnabled = !running;
+            choice.IsEnabled = !running;
         }
+
+        Hint.Text = Target == Formats.Gif ? Text.Get("HintGif") : Target == Formats.Ico ? Text.Get("HintIco") : "";
 
         Summary.Text = running || Workspace.Files.Items.Count > 0 ? JobText.Summary(Workspace.Jobs) : "";
     }
@@ -80,12 +108,12 @@ public sealed partial class ConvertPage : Page
     private bool NeedsWork(SelectedFile file)
     {
         Job? job = Workspace.Jobs.Find(file);
-        if (job?.Problem is JobProblem.NotSupported or JobProblem.Animated or JobProblem.Damaged)
+        if (job?.Problem is JobProblem.NotSupported or JobProblem.Damaged)
         {
             return false;
         }
 
-        return job is null || job.Target != TargetName || job.State switch
+        return job is null || job.Target != Target.Name || job.State switch
         {
             JobState.Skipped => false,
             JobState.Done => !File.Exists(job.ResultPath),
@@ -95,8 +123,7 @@ public sealed partial class ConvertPage : Page
 
     private async void OnConvert(object sender, RoutedEventArgs args)
     {
-        ImageTarget target = Enum.Parse<ImageTarget>((string)Format.Tag);
-        string name = TargetName;
+        FileFormat target = Target;
         AppSettings settings = Workspace.Settings;
         string? chosen = null;
         if (settings.SaveTo != SaveChoice.Original)
@@ -121,13 +148,13 @@ public sealed partial class ConvertPage : Page
 
         bool grouped = files.Length > 1 && settings.GroupResults;
         string parent = chosen ?? Path.GetDirectoryName(files[0].FullPath) ?? files[0].FullPath;
-        ResultFolder? folder = grouped ? new ResultFolder(parent, Text.Format("ResultFolderName", name))
+        ResultFolder? folder = grouped ? new ResultFolder(parent, Text.Format("ResultFolderName", target.Name))
             : chosen is not null ? new ResultFolder(chosen)
             : null;
         Job[] jobs =
         [
             .. files.Select(file =>
-                new Job(file, name, cancel => ImageConverter.Convert(file.FullPath, target, cancel, folder))),
+                new Job(file, target.Name, cancel => FileConverter.Default.Convert(file.FullPath, target, cancel, folder))),
         ];
 
         CancelButton.IsEnabled = true;

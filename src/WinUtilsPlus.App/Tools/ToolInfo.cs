@@ -5,6 +5,7 @@ namespace WinUtilsPlus.App.Tools;
 public enum Section
 {
     Home,
+    Convert,
     Images,
     Pdf,
     Media,

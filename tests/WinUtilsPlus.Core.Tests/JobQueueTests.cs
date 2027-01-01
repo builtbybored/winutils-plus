@@ -82,7 +82,7 @@ public class JobQueueTests
 
     private static Job NewJob(string name, Func<CancellationToken, string> work)
     {
-        return new Job(File(name), "JPG", work);
+        return new Job(File(name), "JPG", cancel => new JobResult(work(cancel)));
     }
 
     private static SelectedFile File(string name)

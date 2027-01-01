@@ -9,11 +9,12 @@ public static class ToolCatalog
     private const string ShrinkIcon = "\uED5E";
 
     private static readonly string[] PopularIds =
-        ["Convert", "Compress", "Shrink", "MergePdfs", "EditPdf", "ConvertMedia", "RemoveBackground", "StorageView"];
+        ["Convert", "Compress", "Shrink", "MergePdfs", "EditPdf", "CompressVideo", "RemoveBackground", "StorageView"];
 
     public static IReadOnlyList<SectionInfo> Sections { get; } =
     [
         new(Section.Home, "\uE80F"),
+        new(Section.Convert, ConvertIcon),
         new(Section.Images, "\uE8B9"),
         new(Section.Pdf, "\uEA90"),
         new(Section.Media, "\uE714"),
@@ -26,7 +27,7 @@ public static class ToolCatalog
 
     public static IReadOnlyList<ToolInfo> All { get; } =
     [
-        new("Convert", Section.Images, ConvertIcon, typeof(ConvertPage)),
+        new("Convert", Section.Convert, ConvertIcon, typeof(ConvertPage)),
         new("Compress", Section.Images, CompressIcon),
         new("Shrink", Section.Images, ShrinkIcon),
         new("Upscale", Section.Images, "\uE740"),
@@ -36,7 +37,6 @@ public static class ToolCatalog
         new("SplitPdf", Section.Pdf, "\uE8C6"),
         new("EditPdf", Section.Pdf, "\uE70F"),
         new("CompressPdf", Section.Pdf, CompressIcon),
-        new("ConvertMedia", Section.Media, ConvertIcon),
         new("CompressVideo", Section.Media, CompressIcon),
         new("ShrinkVideo", Section.Media, ShrinkIcon),
         new("StorageView", Section.Storage, "\uEDA2"),

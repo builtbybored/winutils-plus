@@ -37,11 +37,14 @@
     </Grid>
 
     <ScrollViewer Grid.Row="1">
-      <controls:FileTray
-        MaxWidth="1040"
-        Margin="32,28"
-        VerticalAlignment="Top"
-        ShowsJobs="True" />
+      <!-- The grid keeps the list centered when the page is wider than the list may be. -->
+      <Grid>
+        <controls:FileTray
+          MaxWidth="1040"
+          Margin="32,28"
+          VerticalAlignment="Top"
+          ShowsJobs="True" />
+      </Grid>
     </ScrollViewer>
 
     <Grid
@@ -55,33 +58,60 @@
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <StackPanel Spacing="8">
-        <TextBlock x:Uid="ConvertTo" Style="{StaticResource SecondaryText}" />
-        <StackPanel x:Name="Formats" Orientation="Horizontal" Spacing="6">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock x:Uid="ConvertTo" Style="{StaticResource SecondaryText}" />
+          <TextBlock
+            x:Name="Hint"
+            AutomationProperties.LiveSetting="Polite"
+            Foreground="{ThemeResource AccentTextBrush}"
+            Style="{StaticResource SecondaryText}" />
+        </StackPanel>
+        <StackPanel x:Name="Choices" Orientation="Horizontal" Spacing="6">
           <RadioButton
+            x:Name="JpgChoice"
             Checked="OnFormatChecked"
-            Content="JPG"
             GroupName="Format"
-            IsChecked="True"
-            Style="{StaticResource ChoiceButton}"
-            Tag="Jpg" />
+            Style="{StaticResource ChoiceButton}" />
           <RadioButton
+            x:Name="PngChoice"
             Checked="OnFormatChecked"
-            Content="PNG"
             GroupName="Format"
-            Style="{StaticResource ChoiceButton}"
-            Tag="Png" />
+            Style="{StaticResource ChoiceButton}" />
           <RadioButton
+            x:Name="WebPChoice"
             Checked="OnFormatChecked"
-            Content="WebP"
             GroupName="Format"
-            Style="{StaticResource ChoiceButton}"
-            Tag="WebP" />
+            Style="{StaticResource ChoiceButton}" />
           <RadioButton
+            x:Name="PdfChoice"
             Checked="OnFormatChecked"
-            Content="PDF"
+            GroupName="Format"
+            Style="{StaticResource ChoiceButton}" />
+          <RadioButton
+            x:Name="OtherChoice"
+            Checked="OnFormatChecked"
             GroupName="Format"
             Style="{StaticResource ChoiceButton}"
-            Tag="Pdf" />
+            Visibility="Collapsed" />
+          <Button x:Name="MoreButton" x:Uid="MoreFormatsButton" Style="{StaticResource QuietButton}">
+            <Button.Flyout>
+              <Flyout x:Name="MoreFlyout" Opening="OnMoreOpening" Placement="TopEdgeAlignedLeft">
+                <Flyout.FlyoutPresenterStyle>
+                  <Style BasedOn="{StaticResource DefaultFlyoutPresenterStyle}" TargetType="FlyoutPresenter">
+                    <Setter Property="Background" Value="{ThemeResource CardBrush}" />
+                    <Setter Property="BorderBrush" Value="{ThemeResource LineBrush}" />
+                    <Setter Property="CornerRadius" Value="12" />
+                    <Setter Property="MaxWidth" Value="500" />
+                  </Style>
+                </Flyout.FlyoutPresenterStyle>
+                <controls:FormatPicker x:Name="Picker" Picked="OnFormatPicked" />
+              </Flyout>
+            </Button.Flyout>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock x:Uid="MoreFormats" Foreground="{ThemeResource AccentTextBrush}" />
+              <FontIcon FontSize="12" Glyph="&#xE70E;" Style="{StaticResource AccentIcon}" />
+            </StackPanel>
+          </Button>
         </StackPanel>
       </StackPanel>
       <Button

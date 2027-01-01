@@ -15,7 +15,7 @@ public sealed partial class MainWindow : Window
     private const int StartWidth = 1240;
     private const int StartHeight = 800;
     private const int MinWidth = 860;
-    private const int MinHeight = 600;
+    private const int MinHeight = 660;
 
     private bool _showingPage;
 
@@ -80,7 +80,9 @@ public sealed partial class MainWindow : Window
         ToolList.SelectedItem = tool;
         _showingPage = false;
 
-        ToolPane.Visibility = tool is null ? Visibility.Collapsed : Visibility.Visible;
+        // A section with one tool needs no list.
+        bool hasList = tool is not null && ToolCatalog.In(section).Count > 1;
+        ToolPane.Visibility = hasList ? Visibility.Visible : Visibility.Collapsed;
         AppTitleBar.IsBackButtonEnabled = PageFrame.CanGoBack;
         Jobs.IsToolOpen = args.SourcePageType == typeof(ConvertPage);
     }

@@ -117,9 +117,6 @@
   <data name="ToolCompressPdf" xml:space="preserve">
     <value>Compress PDF</value>
   </data>
-  <data name="ToolConvertMedia" xml:space="preserve">
-    <value>Convert media</value>
-  </data>
   <data name="ToolCompressVideo" xml:space="preserve">
     <value>Compress video</value>
   </data>
@@ -183,9 +180,6 @@
   <data name="JobRunning" xml:space="preserve">
     <value>Converting to {0}</value>
   </data>
-  <data name="JobDone" xml:space="preserve">
-    <value>Saved as {0}</value>
-  </data>
   <data name="JobSkipped" xml:space="preserve">
     <value>Already a {0}</value>
   </data>
@@ -193,10 +187,7 @@
     <value>Cancelled</value>
   </data>
   <data name="ProblemNotSupported" xml:space="preserve">
-    <value>Not a JPG, PNG, WebP or HEIC picture.</value>
-  </data>
-  <data name="ProblemAnimated" xml:space="preserve">
-    <value>Can't convert animated pictures yet.</value>
+    <value>Damaged, or not a file this app can convert yet.</value>
   </data>
   <data name="ProblemDamaged" xml:space="preserve">
     <value>This file looks damaged. Try another copy.</value>
@@ -293,5 +284,113 @@
   </data>
   <data name="SettingsOpen.Text" xml:space="preserve">
     <value>Open the folder when done</value>
+  </data>
+  <data name="SectionConvert" xml:space="preserve">
+    <value>Convert</value>
+  </data>
+  <data name="JobDoneNone" xml:space="preserve">
+    <value>Saved as {0}</value>
+  </data>
+  <data name="JobDoneFirstFrame" xml:space="preserve">
+    <value>Saved as {0}, first picture only</value>
+  </data>
+  <data name="JobDoneFirstPage" xml:space="preserve">
+    <value>Saved as {0}, first page only</value>
+  </data>
+  <data name="MoreFormats.Text" xml:space="preserve">
+    <value>More formats</value>
+  </data>
+  <data name="MoreFormatsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>More formats</value>
+  </data>
+  <data name="FormatSearch.PlaceholderText" xml:space="preserve">
+    <value>Search formats</value>
+  </data>
+  <data name="FormatSearch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search formats</value>
+  </data>
+  <data name="FormatList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Formats</value>
+  </data>
+  <data name="FormatNoMatch.Text" xml:space="preserve">
+    <value>No formats found</value>
+  </data>
+  <data name="HintGif" xml:space="preserve">
+    <value>256 colors at most</value>
+  </data>
+  <data name="HintIco" xml:space="preserve">
+    <value>Up to 256 pixels wide</value>
+  </data>
+  <data name="GroupPictures" xml:space="preserve">
+    <value>Pictures</value>
+  </data>
+  <data name="GroupDocuments" xml:space="preserve">
+    <value>Documents</value>
+  </data>
+  <data name="GroupEditing" xml:space="preserve">
+    <value>Design and print</value>
+  </data>
+  <data name="GroupGames" xml:space="preserve">
+    <value>Games and film</value>
+  </data>
+  <data name="FormatJpg" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="FormatPng" xml:space="preserve">
+    <value>Picture with full quality</value>
+  </data>
+  <data name="FormatWebP" xml:space="preserve">
+    <value>Small picture for websites</value>
+  </data>
+  <data name="FormatAvif" xml:space="preserve">
+    <value>Very small picture for websites</value>
+  </data>
+  <data name="FormatGif" xml:space="preserve">
+    <value>Animated picture</value>
+  </data>
+  <data name="FormatBmp" xml:space="preserve">
+    <value>Windows bitmap</value>
+  </data>
+  <data name="FormatIco" xml:space="preserve">
+    <value>Windows icon</value>
+  </data>
+  <data name="FormatJxl" xml:space="preserve">
+    <value>JPEG XL picture</value>
+  </data>
+  <data name="FormatJp2" xml:space="preserve">
+    <value>JPEG 2000 picture</value>
+  </data>
+  <data name="FormatPcx" xml:space="preserve">
+    <value>Old Paintbrush picture</value>
+  </data>
+  <data name="FormatPpm" xml:space="preserve">
+    <value>Simple pixel picture</value>
+  </data>
+  <data name="FormatPdf" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="FormatTiff" xml:space="preserve">
+    <value>Scan or print picture</value>
+  </data>
+  <data name="FormatPsd" xml:space="preserve">
+    <value>Photoshop picture</value>
+  </data>
+  <data name="FormatTga" xml:space="preserve">
+    <value>Targa game texture</value>
+  </data>
+  <data name="FormatDds" xml:space="preserve">
+    <value>DirectX game texture</value>
+  </data>
+  <data name="FormatQoi" xml:space="preserve">
+    <value>Fast game picture</value>
+  </data>
+  <data name="FormatExr" xml:space="preserve">
+    <value>OpenEXR film picture</value>
+  </data>
+  <data name="FormatHdr" xml:space="preserve">
+    <value>High dynamic range picture</value>
+  </data>
+  <data name="FormatDpx" xml:space="preserve">
+    <value>Film scan</value>
   </data>
 </root>

@@ -1,0 +1,69 @@
+<UserControl
+  x:Class="WinUtilsPlus.App.Controls.FormatPicker"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:WinUtilsPlus.App.Controls"
+  xmlns:converting="using:WinUtilsPlus.Core.Converting"
+  Loaded="OnLoaded">
+  <UserControl.Resources>
+    <CollectionViewSource x:Name="Groups" IsSourceGrouped="True" />
+  </UserControl.Resources>
+  <Grid Width="440" Height="400" RowSpacing="8">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <TextBox
+      x:Name="SearchBox"
+      x:Uid="FormatSearch"
+      MinHeight="40"
+      VerticalContentAlignment="Center"
+      CornerRadius="8"
+      KeyDown="OnSearchKeyDown"
+      TextChanged="OnSearchChanged" />
+    <GridView
+      x:Name="List"
+      x:Uid="FormatList"
+      Grid.Row="1"
+      IsItemClickEnabled="True"
+      ItemClick="OnItemClick"
+      ItemsSource="{x:Bind Groups.View, Mode=OneWay}"
+      SelectionMode="None">
+      <GridView.GroupStyle>
+        <GroupStyle HidesIfEmpty="True">
+          <GroupStyle.HeaderTemplate>
+            <DataTemplate x:DataType="controls:FormatSection">
+              <TextBlock
+                FontSize="13"
+                FontWeight="SemiBold"
+                Style="{StaticResource SecondaryText}"
+                Text="{x:Bind Title}" />
+            </DataTemplate>
+          </GroupStyle.HeaderTemplate>
+        </GroupStyle>
+      </GridView.GroupStyle>
+      <GridView.ItemTemplate>
+        <DataTemplate x:DataType="converting:FileFormat">
+          <Border
+            Width="94"
+            Height="44"
+            AutomationProperties.Name="{x:Bind controls:FormatPicker.FullNameOf((converting:FileFormat))}"
+            Background="{ThemeResource PaneBrush}"
+            BorderBrush="{ThemeResource LineBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            ToolTipService.ToolTip="{x:Bind controls:FormatPicker.LongNameOf((converting:FileFormat))}">
+            <TextBlock HorizontalAlignment="Center" Style="{StaticResource BodyText}" Text="{x:Bind Name}" />
+          </Border>
+        </DataTemplate>
+      </GridView.ItemTemplate>
+    </GridView>
+    <TextBlock
+      x:Name="NoMatch"
+      x:Uid="FormatNoMatch"
+      Grid.Row="1"
+      HorizontalAlignment="Center"
+      Style="{StaticResource SecondaryText}"
+      Visibility="Collapsed" />
+  </Grid>
+</UserControl>
