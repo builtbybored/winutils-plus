@@ -20,6 +20,9 @@ public sealed class JobQueue
     /// <summary>Whether the latest batch was stopped with <see cref="Cancel"/>.</summary>
     public bool WasCancelled { get; private set; }
 
+    /// <summary>The tool that was used most recently.</summary>
+    public string Tool => _batch.Count == 0 ? "" : _batch[0].Tool;
+
     /// <summary>The jobs started together most recently.</summary>
     public IReadOnlyList<Job> Batch => _batch;
 

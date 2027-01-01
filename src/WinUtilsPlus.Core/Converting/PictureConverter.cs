@@ -53,20 +53,27 @@ public sealed class PictureConverter : Converter
 
     internal override JobNote Convert(string source, FileFormat from, FileFormat to, Stream result, CancellationToken cancel)
     {
+        EventHandler<ProgressEventArgs> stop = (_, args) => args.Cancel = cancel.IsCancellationRequested;
         try
         {
-            using MagickImageCollection pictures = Read(source, from, cancel);
+            using MagickImageCollection pictures = Read(source, from, stop);
             JobNote note = KeepWhatFits(pictures, from, to);
             foreach (IMagickImage<byte> picture in pictures)
             {
                 cancel.ThrowIfCancellationRequested();
-                picture.Progress += (_, args) => args.Cancel = cancel.IsCancellationRequested;
+                picture.Progress += stop;
                 Prepare(picture, to);
+                picture.Progress -= stop;
             }
 
             if (to == Formats.Ico)
             {
                 MakeIcon(pictures);
+            }
+
+            foreach (IMagickImage<byte> picture in pictures)
+            {
+                picture.Progress += stop;
             }
 
             cancel.ThrowIfCancellationRequested();
@@ -91,7 +98,7 @@ public sealed class PictureConverter : Converter
         }
     }
 
-    private static MagickImageCollection Read(string source, FileFormat from, CancellationToken cancel)
+    private static MagickImageCollection Read(string source, FileFormat from, EventHandler<ProgressEventArgs> stop)
     {
         using FileStream file = FileConverter.Open(source);
         using Stream stream = from == Formats.Svg ? SafeSvg.Read(file) : file;
@@ -116,8 +123,11 @@ public sealed class PictureConverter : Converter
             {
                 MagickImage picture = new();
                 pictures.Add(picture);
-                picture.Progress += (_, args) => args.Cancel = cancel.IsCancellationRequested;
+                picture.Progress += stop;
                 picture.Read(stream, settings);
+
+                // A copy of a picture keeps calling this after the picture is gone, and that crashes the app.
+                picture.Progress -= stop;
             }
 
             return pictures;

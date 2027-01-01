@@ -5,7 +5,6 @@ public sealed class FileConverter(RouteMap map)
 {
     // SVG has no fixed marker, so look far enough in to pass a long comment or header.
     private const int StartLength = 4096;
-    private const int DiskFull = unchecked((int)0x80070070);
 
     public static FileConverter Default { get; } = new(new RouteMap([new PictureConverter()]));
 
@@ -15,6 +14,36 @@ public sealed class FileConverter(RouteMap map)
     /// <exception cref="JobException">The file can't be converted. The exception says why.</exception>
     public JobResult Convert(string path, FileFormat target, CancellationToken cancel, ResultFolder? folder = null)
     {
+        IReadOnlyList<RouteStep> route = FindRoute(path, target, cancel);
+        return ResultFolder.Guard(folder, () =>
+        {
+            JobNote note = JobNote.None;
+            string saved = SafeFileWriter.Save(
+                folder?.Open() ?? Path.GetDirectoryName(Path.GetFullPath(path))!,
+                Path.GetFileNameWithoutExtension(path),
+                target.Extension,
+                stream => note = Follow(route, path, stream, cancel),
+                cancel);
+            return new JobResult(saved, note);
+        });
+    }
+
+    /// <summary>Converts without saving a file, for tools that work on the result.</summary>
+    internal JobNote ConvertTo(string path, FileFormat target, Stream result, CancellationToken cancel)
+    {
+        return Follow(FindRoute(path, target, cancel), path, result, cancel);
+    }
+
+    internal static FileFormat? Detect(string path)
+    {
+        using FileStream stream = Open(path);
+        byte[] start = new byte[StartLength];
+        int length = stream.ReadAtLeast(start, StartLength, throwOnEndOfStream: false);
+        return Formats.Detect(start.AsSpan(0, length), path);
+    }
+
+    private IReadOnlyList<RouteStep> FindRoute(string path, FileFormat target, CancellationToken cancel)
+    {
         cancel.ThrowIfCancellationRequested();
         FileFormat format = Detect(path) ?? throw new JobException(JobProblem.NotSupported);
         if (format == target)
@@ -22,7 +51,11 @@ public sealed class FileConverter(RouteMap map)
             throw new JobException(JobProblem.AlreadyInFormat);
         }
 
-        IReadOnlyList<RouteStep> route = Map.Find(format, target) ?? throw new JobException(JobProblem.NotSupported);
+        return Map.Find(format, target) ?? throw new JobException(JobProblem.NotSupported);
+    }
+
+    private static JobNote Follow(IReadOnlyList<RouteStep> route, string path, Stream result, CancellationToken cancel)
+    {
         List<string> between = [];
         try
         {
@@ -41,35 +74,18 @@ public sealed class FileConverter(RouteMap map)
             }
 
             RouteStep last = route[^1];
-            string destination = folder?.Open() ?? Path.GetDirectoryName(Path.GetFullPath(path))!;
-            string saved = SafeFileWriter.Save(
-                destination,
-                Path.GetFileNameWithoutExtension(path),
-                target.Extension,
-                stream => note = Combine(note, last.Converter.Convert(source, last.From, last.To, stream, cancel)),
-                cancel);
-            return new JobResult(saved, note);
-        }
-        catch (IOException error) when (error.HResult == DiskFull)
-        {
-            throw new JobException(JobProblem.DiskFull, error);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            throw new JobException(JobProblem.CannotSave, error);
+            return Combine(note, last.Converter.Convert(source, last.From, last.To, result, cancel));
         }
         finally
         {
             between.ForEach(File.Delete);
-            folder?.RemoveIfEmpty();
         }
     }
-
     internal static FileStream Open(string path)
     {
         try
         {
-            return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
         }
         catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException)
         {
@@ -80,14 +96,6 @@ public sealed class FileConverter(RouteMap map)
             // A folder ends up here too.
             throw new JobException(Directory.Exists(path) ? JobProblem.NotSupported : JobProblem.CannotOpen, error);
         }
-    }
-
-    private static FileFormat? Detect(string path)
-    {
-        using FileStream stream = Open(path);
-        byte[] start = new byte[StartLength];
-        int length = stream.ReadAtLeast(start, StartLength, throwOnEndOfStream: false);
-        return Formats.Detect(start.AsSpan(0, length), path);
     }
 
     private static JobNote Combine(JobNote first, JobNote second)

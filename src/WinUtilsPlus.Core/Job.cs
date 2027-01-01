@@ -22,6 +22,9 @@ public enum JobProblem
     CannotOpen,
     CannotSave,
     DiskFull,
+    Protected,
+    CannotCompress,
+    AlreadySmall,
     Unknown,
 }
 
@@ -33,7 +36,8 @@ public enum JobNote
     FirstPage,
 }
 
-public sealed record JobResult(string Path, JobNote Note = JobNote.None);
+/// <param name="Size">The size of the result in bytes, when that is what the tool is about.</param>
+public sealed record JobResult(string Path, JobNote Note = JobNote.None, long? Size = null);
 
 /// <summary>Thrown by a tool to say why it can't finish a file.</summary>
 public sealed class JobException(JobProblem problem, Exception? cause = null) : Exception(problem.ToString(), cause)
@@ -52,6 +56,9 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
 
     public string Target { get; } = target;
 
+    /// <summary>The tool this job belongs to, because one list of files is shared by all tools.</summary>
+    public string Tool { get; init; } = "";
+
     public JobState State { get; private set; }
 
     public JobProblem Problem { get; private set; }
@@ -59,6 +66,8 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
     public string? ResultPath { get; private set; }
 
     public JobNote Note { get; private set; }
+
+    public long? ResultSize { get; private set; }
 
     public bool IsFinished => State is not (JobState.Waiting or JobState.Running);
 
@@ -72,7 +81,7 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
         Set(JobState.Running);
         try
         {
-            (ResultPath, Note) = await Task.Run(() => work(cancel), cancel);
+            (ResultPath, Note, ResultSize) = await Task.Run(() => work(cancel), cancel);
             Set(JobState.Done);
         }
         catch (OperationCanceledException)
@@ -82,7 +91,7 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
         catch (JobException error)
         {
             Problem = error.Problem;
-            Set(Problem == JobProblem.AlreadyInFormat ? JobState.Skipped : JobState.Failed);
+            Set(Problem is JobProblem.AlreadyInFormat or JobProblem.AlreadySmall ? JobState.Skipped : JobState.Failed);
         }
         catch (Exception)
         {
