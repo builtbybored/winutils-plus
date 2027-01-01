@@ -263,7 +263,7 @@ public sealed partial class EditPdfPage : Page
         EditButton.IsEnabled = canChange && chosen == 1;
         LeftButton.IsEnabled = RightButton.IsEnabled = canChangeChosen;
         EarlierButton.IsEnabled = LaterButton.IsEnabled = canChangeChosen;
-        DeleteButton.IsEnabled = canChangeChosen && chosen < count;
+        DeleteButton.IsEnabled = canChangeChosen;
         UndoButton.IsEnabled = canChange && _before.Count > 0;
         AllButton.IsEnabled = ClearButton.IsEnabled = canChange;
 
@@ -434,8 +434,14 @@ public sealed partial class EditPdfPage : Page
             return;
         }
 
-        Remember();
         PdfPageItem[] chosen = Chosen;
+        if (chosen.Length == _pages.Count)
+        {
+            Clear();
+            return;
+        }
+
+        Remember();
         int next = Math.Min(_pages.IndexOf(chosen[0]), _pages.Count - chosen.Length - 1);
         foreach (PdfPageItem item in chosen)
         {
@@ -489,6 +495,11 @@ public sealed partial class EditPdfPage : Page
     }
 
     private void OnClear(object sender, RoutedEventArgs args)
+    {
+        Clear();
+    }
+
+    private void Clear()
     {
         Saved.IsOpen = false;
         Workspace.HasUnsavedPages = false;

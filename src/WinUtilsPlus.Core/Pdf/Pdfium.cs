@@ -132,6 +132,18 @@ internal static unsafe partial class Pdfium
     [LibraryImport(Library)]
     public static partial int FPDFImageObj_SetBitmap(nint* pages, int count, nint item, nint bitmap);
 
+    [LibraryImport(Library)]
+    public static partial nint FPDFText_LoadPage(nint page);
+
+    [LibraryImport(Library)]
+    public static partial void FPDFText_ClosePage(nint words);
+
+    [LibraryImport(Library)]
+    public static partial int FPDFText_CountChars(nint words);
+
+    [LibraryImport(Library)]
+    public static partial int FPDFText_GetText(nint words, int start, int count, char* text);
+
     [StructLayout(LayoutKind.Sequential)]
     public struct FileAccess
     {

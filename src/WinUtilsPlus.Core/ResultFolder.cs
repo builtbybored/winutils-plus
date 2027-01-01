@@ -12,6 +12,11 @@ public sealed class ResultFolder(string parent, string? name = null)
 
     private string? _path;
 
+    internal string Parent => parent;
+
+    /// <summary>Whether it makes a folder of its own.</summary>
+    internal bool IsNew => name is not null;
+
     /// <summary>Saves a result and says in our own terms what went wrong if it can't.</summary>
     internal static JobResult Guard(ResultFolder? folder, Func<JobResult> save)
     {

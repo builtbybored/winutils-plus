@@ -15,6 +15,19 @@ public static class Formats
     public static readonly FileFormat Pcx = new("Pcx", "PCX", FormatGroup.Pictures, ".pcx");
     public static readonly FileFormat Ppm = new("Ppm", "PPM", FormatGroup.Pictures, ".ppm");
     public static readonly FileFormat Pdf = new("Pdf", "PDF", FormatGroup.Documents, ".pdf");
+    public static readonly FileFormat Docx = new("Docx", "Word", FormatGroup.Documents, ".docx", ".docm");
+    public static readonly FileFormat Doc = new("Doc", "DOC", FormatGroup.Documents, ".doc");
+    public static readonly FileFormat Odt = new("Odt", "ODT", FormatGroup.Documents, ".odt");
+    public static readonly FileFormat Rtf = new("Rtf", "RTF", FormatGroup.Documents, ".rtf");
+    public static readonly FileFormat Txt = new("Txt", "TXT", FormatGroup.Documents, ".txt");
+    public static readonly FileFormat Html = new("Html", "HTML", FormatGroup.Documents, ".html", ".htm");
+    public static readonly FileFormat Pptx = new("Pptx", "PowerPoint", FormatGroup.Documents, ".pptx", ".pptm", ".ppsx");
+    public static readonly FileFormat Ppt = new("Ppt", "PPT", FormatGroup.Documents, ".ppt");
+    public static readonly FileFormat Odp = new("Odp", "ODP", FormatGroup.Documents, ".odp");
+    public static readonly FileFormat Xlsx = new("Xlsx", "Excel", FormatGroup.Documents, ".xlsx", ".xlsm");
+    public static readonly FileFormat Xls = new("Xls", "XLS", FormatGroup.Documents, ".xls");
+    public static readonly FileFormat Ods = new("Ods", "ODS", FormatGroup.Documents, ".ods");
+    public static readonly FileFormat Csv = new("Csv", "CSV", FormatGroup.Documents, ".csv");
     public static readonly FileFormat Tiff = new("Tiff", "TIFF", FormatGroup.Editing, ".tiff", ".tif");
     public static readonly FileFormat Psd = new("Psd", "PSD", FormatGroup.Editing, ".psd");
     public static readonly FileFormat Tga = new("Tga", "TGA", FormatGroup.Games, ".tga");
@@ -32,8 +45,24 @@ public static class Formats
 
     public static IReadOnlyList<FileFormat> All { get; } =
     [
-        Jpg, Png, WebP, Avif, Gif, Bmp, Ico, Jxl, Jp2, Pcx, Ppm, Pdf, Tiff, Psd, Tga, Dds, Qoi, Exr, Hdr, Dpx, Heic, Svg, Raw,
+        Jpg, Png, WebP, Avif, Gif, Bmp, Ico, Jxl, Jp2, Pcx, Ppm,
+        Pdf, Docx, Doc, Odt, Rtf, Txt, Html, Pptx, Ppt, Odp, Xlsx, Xls, Ods, Csv,
+        Tiff, Psd, Tga, Dds, Qoi, Exr, Hdr, Dpx, Heic, Svg, Raw,
     ];
+
+    private static readonly FileFormat[] Texts = [Txt, Html, Csv];
+    private static readonly FileFormat[] Zipped = [Docx, Odt, Pptx, Odp, Xlsx, Ods];
+    private static readonly FileFormat[] OldOffice = [Doc, Ppt, Xls];
+
+    /// <summary>The ones people most often want from a file, best first. Some may not be possible.</summary>
+    public static IReadOnlyList<FileFormat> EverydayFor(FileFormat? from)
+    {
+        return from == Pdf ? [Docx, Jpg, Png, Txt]
+            : from == Docx || from == Doc || from == Odt || from == Rtf || from == Txt || from == Html ? [Pdf, Docx, Txt, Odt, Html]
+            : from == Pptx || from == Ppt || from == Odp ? [Pdf, Jpg, Png, Pptx, Odp]
+            : from == Xlsx || from == Xls || from == Ods || from == Csv ? [Pdf, Xlsx, Csv, Ods]
+            : [Jpg, Png, WebP, Pdf];
+    }
 
     /// <summary>Guesses from the name alone, without opening the file. Null when the name says nothing.</summary>
     public static FileFormat? FromName(string name)
@@ -47,8 +76,19 @@ public static class Formats
     internal static FileFormat? Detect(ReadOnlySpan<byte> start, string name)
     {
         FileFormat? named = FromName(name);
+        if (named is not null && Texts.Contains(named) && IsText(start))
+        {
+            // Words can begin with the same letters as the marker of a picture.
+            return named;
+        }
+
         return start switch
         {
+            [(byte)'P', (byte)'K', 3, 4, ..] => named is not null && Zipped.Contains(named) ? named : null,
+
+            // New files with a password look like old ones. Office says more about them.
+            [0xD0, 0xCF, 0x11, 0xE0, ..] => named is not null && (OldOffice.Contains(named) || Zipped.Contains(named)) ? named : null,
+            [(byte)'{', (byte)'\\', (byte)'r', (byte)'t', (byte)'f', ..] when named == Rtf || named == Doc => Rtf,
             [0xFF, 0xD8, 0xFF, ..] => Jpg,
             [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A, ..] => Png,
             [(byte)'R', (byte)'I', (byte)'F', (byte)'F', _, _, _, _, (byte)'W', (byte)'E', (byte)'B', (byte)'P', ..] => WebP,
@@ -78,6 +118,12 @@ public static class Formats
             _ when named == Svg && start.IndexOf("<svg"u8) >= 0 => Svg,
             _ => null,
         };
+    }
+
+    private static bool IsText(ReadOnlySpan<byte> start)
+    {
+        // Some Windows apps write two bytes for each letter, and say so at the start.
+        return start is [0xFF, 0xFE, ..] or [0xFE, 0xFF, ..] || !start.Contains((byte)0);
     }
 
     private static FileFormat? FromBrand(ReadOnlySpan<byte> brand, FileFormat? named)
