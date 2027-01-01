@@ -39,7 +39,7 @@
                 </Grid.ColumnDefinitions>
                 <FontIcon FontSize="16" Glyph="{x:Bind Glyph}" Style="{StaticResource AccentIcon}" />
                 <TextBlock Grid.Column="1" Style="{StaticResource BodyText}" Text="{x:Bind DisplayName}" />
-                <TextBlock Grid.Column="2" Style="{StaticResource SecondaryText}" Text="{x:Bind SectionName}" />
+                <TextBlock Grid.Column="2" Style="{StaticResource SecondaryText}" Text="{x:Bind Place}" />
               </Grid>
             </DataTemplate>
           </AutoSuggestBox.ItemTemplate>
@@ -62,8 +62,8 @@
         <Grid.Resources>
           <Style x:Key="SectionItem" BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
             <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="MinHeight" Value="56" />
-            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="MinHeight" Value="58" />
+            <Setter Property="Padding" Value="4,6" />
             <Setter Property="Foreground" Value="{ThemeResource SecondaryTextBrush}" />
           </Style>
           <DataTemplate x:Key="SectionTemplate" x:DataType="tools:SectionInfo">
@@ -72,11 +72,16 @@
               <TextBlock HorizontalAlignment="Center" FontSize="13" Text="{x:Bind Label}" />
             </StackPanel>
           </DataTemplate>
+          <DataTemplate x:Key="IconTemplate" x:DataType="tools:SectionInfo">
+            <Grid Width="72" Height="32" Background="Transparent" ToolTipService.ToolTip="{x:Bind Label}">
+              <FontIcon FontSize="20" Glyph="{x:Bind Glyph}" />
+            </Grid>
+          </DataTemplate>
         </Grid.Resources>
         <ListView
           x:Name="SectionBar"
           x:Uid="SectionBar"
-          MinWidth="80"
+          MinWidth="96"
           Padding="4,8"
           ItemContainerStyle="{StaticResource SectionItem}"
           ItemTemplate="{StaticResource SectionTemplate}"
@@ -88,7 +93,7 @@
           Grid.Row="2"
           Padding="4,0,4,8"
           ItemContainerStyle="{StaticResource SectionItem}"
-          ItemTemplate="{StaticResource SectionTemplate}"
+          ItemTemplate="{StaticResource IconTemplate}"
           SelectionChanged="OnSettingsSelected" />
       </Grid>
 

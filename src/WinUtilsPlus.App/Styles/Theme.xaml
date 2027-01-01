@@ -3,6 +3,18 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#1843A8" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#143A91" />
+      <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#E6F4EC" />
+      <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#FFF4DF" />
+      <SolidColorBrush x:Key="GridViewItemSelectedBorderBrush" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="GridViewItemSelectedPointerOverBorderBrush" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="GridViewItemSelectedPressedBorderBrush" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="SelectionBoxBrush" Color="#331D4FC4" />
       <SolidColorBrush x:Key="FrameBrush" Color="#E9EEF6" />
       <SolidColorBrush x:Key="PaneBrush" Color="#F0F3F9" />
       <SolidColorBrush x:Key="PageBrush" Color="#FFFFFF" />
@@ -40,6 +52,18 @@
       <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPressedBrush" Color="#1D4FC4" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#2D5FD6" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#3768DE" />
+      <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#2450B5" />
+      <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#143230" />
+      <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#3A2F1C" />
+      <SolidColorBrush x:Key="GridViewItemSelectedBorderBrush" Color="#8FB4FF" />
+      <SolidColorBrush x:Key="GridViewItemSelectedPointerOverBorderBrush" Color="#8FB4FF" />
+      <SolidColorBrush x:Key="GridViewItemSelectedPressedBorderBrush" Color="#8FB4FF" />
+      <SolidColorBrush x:Key="SelectionBoxBrush" Color="#338FB4FF" />
       <SolidColorBrush x:Key="FrameBrush" Color="#0A1120" />
       <SolidColorBrush x:Key="PaneBrush" Color="#0E1729" />
       <SolidColorBrush x:Key="PageBrush" Color="#121D33" />
@@ -77,6 +101,7 @@
       <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPressedBrush" Color="#8FB4FF" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="HighContrast">
+      <SolidColorBrush x:Key="SelectionBoxBrush" Color="Transparent" />
       <SolidColorBrush x:Key="FrameBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="PaneBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="PageBrush" Color="{ThemeResource SystemColorWindowColor}" />

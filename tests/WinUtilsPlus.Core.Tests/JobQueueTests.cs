@@ -57,7 +57,7 @@ public class JobQueueTests
         JobQueue queue = new();
         Job second = NewJob("b", _ => "never");
         Job first = NewJob("a", _ => "result");
-        first.PropertyChanged += (_, _) => queue.CancelWaiting(second.File);
+        first.PropertyChanged += (_, _) => queue.CancelWaiting(second.File, second.Tool);
 
         await queue.RunAsync([first, second]);
 
@@ -75,14 +75,29 @@ public class JobQueueTests
         await queue.RunAsync([again]);
 
         Assert.HasCount(2, queue.Jobs);
-        Assert.AreSame(again, queue.Find(again.File));
-        Assert.IsNull(queue.Find(File("a")), "A file that was added again starts fresh.");
+        Assert.AreSame(again, queue.Find(again.File, again.Tool));
+        Assert.IsNull(queue.Find(File("a"), again.Tool), "A file that was added again starts fresh.");
         Assert.HasCount(1, queue.Batch);
     }
 
-    private static Job NewJob(string name, Func<CancellationToken, string> work)
+    [TestMethod]
+    public async Task Each_tool_keeps_its_own_result_for_a_file()
     {
-        return new Job(File(name), "JPG", work);
+        JobQueue queue = new();
+        Job compressed = NewJob("a", _ => "1", "Compress");
+        Job converted = new(compressed.File, "JPG", _ => new JobResult("2")) { Tool = "Convert" };
+
+        await queue.RunAsync([compressed]);
+        await queue.RunAsync([converted]);
+
+        Assert.AreSame(compressed, queue.Find(compressed.File, "Compress"));
+        Assert.AreSame(converted, queue.Find(compressed.File, "Convert"));
+        Assert.IsNull(queue.Find(compressed.File, "EditPdf"));
+    }
+
+    private static Job NewJob(string name, Func<CancellationToken, string> work, string tool = "Convert")
+    {
+        return new Job(File(name), "JPG", cancel => new JobResult(work(cancel))) { Tool = tool };
     }
 
     private static SelectedFile File(string name)

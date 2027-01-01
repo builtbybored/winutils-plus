@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using WinUtilsPlus.App.Launching;
 using WinUtilsPlus.Core;
 
 namespace WinUtilsPlus.App.Pages;
@@ -36,6 +37,7 @@ public sealed partial class SettingsPage : Page
         FolderLine.Visibility = settings.SaveTo == SaveChoice.Folder ? Visibility.Visible : Visibility.Collapsed;
         GroupSwitch.IsOn = settings.GroupResults;
         OpenSwitch.IsOn = settings.OpenWhenDone;
+        MenuSwitch.IsOn = settings.ShowInRightClickMenu;
         _showing = false;
     }
 
@@ -86,6 +88,15 @@ public sealed partial class SettingsPage : Page
         if (!_showing)
         {
             Workspace.Change(Workspace.Settings with { GroupResults = GroupSwitch.IsOn, OpenWhenDone = OpenSwitch.IsOn });
+        }
+    }
+
+    private async void OnMenuToggled(object sender, RoutedEventArgs args)
+    {
+        if (!_showing)
+        {
+            Workspace.Change(Workspace.Settings with { ShowInRightClickMenu = MenuSwitch.IsOn });
+            await FileExplorerMenu.ApplyAsync();
         }
     }
 }

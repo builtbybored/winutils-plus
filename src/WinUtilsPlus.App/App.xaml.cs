@@ -1,10 +1,12 @@
 using Microsoft.UI.Xaml;
+using WinUtilsPlus.App.Launching;
+using WinUtilsPlus.Core;
 
 namespace WinUtilsPlus.App;
 
 public partial class App : Application
 {
-    private Window? _window;
+    private MainWindow? _window;
 
     public App()
     {
@@ -13,7 +15,12 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        _window = new MainWindow();
-        _window.Activate();
+        MainWindow window = new();
+        _window = window;
+        window.Activate();
+        window.Receive(LaunchRequest.Parse(Environment.GetCommandLineArgs()[1..]));
+        SingleInstance.Listen(arguments =>
+            window.DispatcherQueue.TryEnqueue(() => window.Receive(LaunchRequest.Parse(arguments))));
+        _ = FileExplorerMenu.ApplyAsync();
     }
 }

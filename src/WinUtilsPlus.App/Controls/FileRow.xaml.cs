@@ -11,8 +11,8 @@ public sealed partial class FileRow : UserControl
     public static readonly DependencyProperty FileProperty = DependencyProperty.Register(
         nameof(File), typeof(SelectedFile), typeof(FileRow), new PropertyMetadata(null, OnChanged));
 
-    public static readonly DependencyProperty ShowsJobProperty = DependencyProperty.Register(
-        nameof(ShowsJob), typeof(bool), typeof(FileRow), new PropertyMetadata(false, OnChanged));
+    public static readonly DependencyProperty ToolProperty = DependencyProperty.Register(
+        nameof(Tool), typeof(string), typeof(FileRow), new PropertyMetadata(null, OnChanged));
 
     public FileRow()
     {
@@ -27,10 +27,27 @@ public sealed partial class FileRow : UserControl
         set => SetValue(FileProperty, value);
     }
 
-    public bool ShowsJob
+    /// <summary>The tool whose job shows here, if any.</summary>
+    public string? Tool
     {
-        get => (bool)GetValue(ShowsJobProperty);
-        set => SetValue(ShowsJobProperty, value);
+        get => (string?)GetValue(ToolProperty);
+        set => SetValue(ToolProperty, value);
+    }
+
+    public bool IsSelected
+    {
+        get;
+        set
+        {
+            field = value;
+            VisualStateManager.GoToState(this, value ? "Selected" : "NotSelected", useTransitions: false);
+            Refresh();
+        }
+    }
+
+    public void FocusDetails()
+    {
+        Details.Focus(FocusState.Pointer);
     }
 
     private static void OnChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -61,12 +78,13 @@ public sealed partial class FileRow : UserControl
             return;
         }
 
-        Job? job = ShowsJob ? Workspace.Jobs.Find(file) : null;
+        Job? job = Tool is null ? null : Workspace.Jobs.Find(file, Tool);
         Status.Job = job;
         Status.Refresh();
         Size.Text = FileTray.DetailFor(file.Size, file.Kind);
         ShowButton.Visibility = job?.State == JobState.Done ? Visibility.Visible : Visibility.Collapsed;
-        AutomationProperties.SetName(Details, job is null ? file.Name : $"{file.Name}, {JobText.For(job)}");
+        string name = job is null ? file.Name : $"{file.Name}, {JobText.For(job)}";
+        AutomationProperties.SetName(Details, IsSelected ? Text.Format("SelectedName", name) : name);
         AutomationProperties.SetName(ShowButton, Text.Format("ShowResultOf", file.Name));
         AutomationProperties.SetName(RemoveButton, Text.Format("RemoveFile", file.Name));
     }

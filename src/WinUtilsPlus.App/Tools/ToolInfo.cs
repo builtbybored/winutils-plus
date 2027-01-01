@@ -1,13 +1,17 @@
 using WinUtilsPlus.App.Pages;
+using WinUtilsPlus.Core;
 
 namespace WinUtilsPlus.App.Tools;
 
 public enum Section
 {
     Home,
-    Images,
+    Convert,
+    Compress,
+    Upscale,
+    Background,
+    Metadata,
     Pdf,
-    Media,
     Storage,
     Files,
     Settings,
@@ -29,8 +33,8 @@ public sealed class SectionInfo(Section section, string glyph)
     }
 }
 
-/// <param name="page">The page that runs the tool, or null while the tool is coming soon.</param>
-public sealed class ToolInfo(string id, Section section, string glyph, Type? page = null)
+/// <param name="kinds">The files this tool is for.</param>
+public sealed class ToolInfo(string id, Section section, string glyph, params FileKind[] kinds)
 {
     public string Id { get; } = id;
 
@@ -38,13 +42,23 @@ public sealed class ToolInfo(string id, Section section, string glyph, Type? pag
 
     public string Glyph { get; } = glyph;
 
-    public Type Page { get; } = page ?? typeof(ToolPage);
+    /// <summary>The page that runs the tool. Until there is one, a page says that it is coming soon.</summary>
+    public Type Page { get; init; } = typeof(ToolPage);
+
+    /// <summary>Which of those files it can handle today.</summary>
+    public Func<SelectedFile, bool> WorksOn { get; init; } = _ => false;
 
     public string DisplayName => Text.Get($"Tool{Id}");
 
-    public string SectionName => Text.Get($"Section{Section}");
+    /// <summary>Where to find it, when that isn't clear from its name.</summary>
+    public string Place => ToolCatalog.In(Section).Count > 1 ? Text.Get($"Section{Section}") : "";
 
     public string AccessibleName => Page == typeof(ToolPage) ? Text.Format("ComingSoonAccessibleName", DisplayName) : DisplayName;
+
+    public bool IsFor(SelectedFile file)
+    {
+        return kinds.Contains(file.Kind);
+    }
 
     /// <summary>Screen readers use this as the name of the list item.</summary>
     public override string ToString()

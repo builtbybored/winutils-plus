@@ -17,14 +17,29 @@ public enum JobProblem
     None,
     AlreadyInFormat,
     NotSupported,
-    Animated,
     Damaged,
     Missing,
     CannotOpen,
     CannotSave,
     DiskFull,
+    Protected,
+    CannotCompress,
+    AlreadySmall,
+    AlreadyFits,
+    CannotReachSize,
     Unknown,
 }
+
+/// <summary>Something worth knowing about a result that did work.</summary>
+public enum JobNote
+{
+    None,
+    FirstFrame,
+    FirstPage,
+}
+
+/// <param name="Size">The size of the result in bytes, when that is what the tool is about.</param>
+public sealed record JobResult(string Path, JobNote Note = JobNote.None, long? Size = null);
 
 /// <summary>Thrown by a tool to say why it can't finish a file.</summary>
 public sealed class JobException(JobProblem problem, Exception? cause = null) : Exception(problem.ToString(), cause)
@@ -34,8 +49,8 @@ public sealed class JobException(JobProblem problem, Exception? cause = null) : 
 
 /// <summary>One file going through one tool.</summary>
 /// <param name="target">What the file is turned into, such as "JPG".</param>
-/// <param name="work">Does the work and returns the path of the result.</param>
-public sealed class Job(SelectedFile file, string target, Func<CancellationToken, string> work) : INotifyPropertyChanged
+/// <param name="work">Does the work and returns the result.</param>
+public sealed class Job(SelectedFile file, string target, Func<CancellationToken, JobResult> work) : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -43,11 +58,18 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
 
     public string Target { get; } = target;
 
+    /// <summary>The tool this job belongs to, because they all share one queue.</summary>
+    public string Tool { get; init; } = "";
+
     public JobState State { get; private set; }
 
     public JobProblem Problem { get; private set; }
 
     public string? ResultPath { get; private set; }
+
+    public JobNote Note { get; private set; }
+
+    public long? ResultSize { get; private set; }
 
     public bool IsFinished => State is not (JobState.Waiting or JobState.Running);
 
@@ -61,7 +83,7 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
         Set(JobState.Running);
         try
         {
-            ResultPath = await Task.Run(() => work(cancel), cancel);
+            (ResultPath, Note, ResultSize) = await Task.Run(() => work(cancel), cancel);
             Set(JobState.Done);
         }
         catch (OperationCanceledException)
@@ -71,7 +93,7 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
         catch (JobException error)
         {
             Problem = error.Problem;
-            Set(Problem == JobProblem.AlreadyInFormat ? JobState.Skipped : JobState.Failed);
+            Set(Problem is JobProblem.AlreadyInFormat or JobProblem.AlreadySmall or JobProblem.AlreadyFits ? JobState.Skipped : JobState.Failed);
         }
         catch (Exception)
         {

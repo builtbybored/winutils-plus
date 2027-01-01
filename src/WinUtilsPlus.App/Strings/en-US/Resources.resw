@@ -21,14 +21,8 @@
   <data name="SectionHome" xml:space="preserve">
     <value>Home</value>
   </data>
-  <data name="SectionImages" xml:space="preserve">
-    <value>Images</value>
-  </data>
   <data name="SectionPdf" xml:space="preserve">
     <value>PDF</value>
-  </data>
-  <data name="SectionMedia" xml:space="preserve">
-    <value>Media</value>
   </data>
   <data name="SectionStorage" xml:space="preserve">
     <value>Storage</value>
@@ -41,12 +35,6 @@
   </data>
   <data name="Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Search tools</value>
-  </data>
-  <data name="HomeTitle.Text" xml:space="preserve">
-    <value>What do you want to do?</value>
-  </data>
-  <data name="PopularTitle.Text" xml:space="preserve">
-    <value>Tools</value>
   </data>
   <data name="DropTitle.Text" xml:space="preserve">
     <value>Drop files here</value>
@@ -93,9 +81,6 @@
   <data name="ToolCompress" xml:space="preserve">
     <value>Compress</value>
   </data>
-  <data name="ToolShrink" xml:space="preserve">
-    <value>Shrink to a size</value>
-  </data>
   <data name="ToolUpscale" xml:space="preserve">
     <value>Upscale</value>
   </data>
@@ -105,26 +90,8 @@
   <data name="ToolRemoveMetadata" xml:space="preserve">
     <value>Remove metadata</value>
   </data>
-  <data name="ToolMergePdfs" xml:space="preserve">
-    <value>Merge PDFs</value>
-  </data>
-  <data name="ToolSplitPdf" xml:space="preserve">
-    <value>Split PDF</value>
-  </data>
   <data name="ToolEditPdf" xml:space="preserve">
     <value>Edit PDF</value>
-  </data>
-  <data name="ToolCompressPdf" xml:space="preserve">
-    <value>Compress PDF</value>
-  </data>
-  <data name="ToolConvertMedia" xml:space="preserve">
-    <value>Convert media</value>
-  </data>
-  <data name="ToolCompressVideo" xml:space="preserve">
-    <value>Compress video</value>
-  </data>
-  <data name="ToolShrinkVideo" xml:space="preserve">
-    <value>Shrink video</value>
   </data>
   <data name="ToolStorageView" xml:space="preserve">
     <value>Storage view</value>
@@ -180,12 +147,6 @@
   <data name="JobWaiting" xml:space="preserve">
     <value>Waiting</value>
   </data>
-  <data name="JobRunning" xml:space="preserve">
-    <value>Converting to {0}</value>
-  </data>
-  <data name="JobDone" xml:space="preserve">
-    <value>Saved as {0}</value>
-  </data>
   <data name="JobSkipped" xml:space="preserve">
     <value>Already a {0}</value>
   </data>
@@ -193,10 +154,7 @@
     <value>Cancelled</value>
   </data>
   <data name="ProblemNotSupported" xml:space="preserve">
-    <value>Not a JPG, PNG, WebP or HEIC picture.</value>
-  </data>
-  <data name="ProblemAnimated" xml:space="preserve">
-    <value>Can't convert animated pictures yet.</value>
+    <value>Damaged, or not a file this app can convert yet.</value>
   </data>
   <data name="ProblemDamaged" xml:space="preserve">
     <value>This file looks damaged. Try another copy.</value>
@@ -238,7 +196,7 @@
     <value>Done</value>
   </data>
   <data name="IndicatorName" xml:space="preserve">
-    <value>{0}. Open Convert</value>
+    <value>{0}. Open {1}</value>
   </data>
   <data name="MoreJobs" xml:space="preserve">
     <value>and {0} more</value>
@@ -293,5 +251,437 @@
   </data>
   <data name="SettingsOpen.Text" xml:space="preserve">
     <value>Open the folder when done</value>
+  </data>
+  <data name="SectionConvert" xml:space="preserve">
+    <value>Convert</value>
+  </data>
+  <data name="JobDoneNone" xml:space="preserve">
+    <value>Saved as {0}</value>
+  </data>
+  <data name="JobDoneFirstFrame" xml:space="preserve">
+    <value>Saved as {0}, first picture only</value>
+  </data>
+  <data name="JobDoneFirstPage" xml:space="preserve">
+    <value>Saved as {0}, first page only</value>
+  </data>
+  <data name="MoreFormats.Text" xml:space="preserve">
+    <value>More formats</value>
+  </data>
+  <data name="MoreFormatsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>More formats</value>
+  </data>
+  <data name="FormatSearch.PlaceholderText" xml:space="preserve">
+    <value>Search formats</value>
+  </data>
+  <data name="FormatSearch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search formats</value>
+  </data>
+  <data name="FormatList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Formats</value>
+  </data>
+  <data name="FormatNoMatch.Text" xml:space="preserve">
+    <value>No formats found</value>
+  </data>
+  <data name="HintGif" xml:space="preserve">
+    <value>256 colors at most</value>
+  </data>
+  <data name="HintIco" xml:space="preserve">
+    <value>Up to 256 pixels wide</value>
+  </data>
+  <data name="GroupPictures" xml:space="preserve">
+    <value>Pictures</value>
+  </data>
+  <data name="GroupDocuments" xml:space="preserve">
+    <value>Documents</value>
+  </data>
+  <data name="GroupEditing" xml:space="preserve">
+    <value>Design and print</value>
+  </data>
+  <data name="GroupGames" xml:space="preserve">
+    <value>Games and film</value>
+  </data>
+  <data name="FormatJpg" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="FormatPng" xml:space="preserve">
+    <value>Picture with full quality</value>
+  </data>
+  <data name="FormatWebP" xml:space="preserve">
+    <value>Small picture for websites</value>
+  </data>
+  <data name="FormatAvif" xml:space="preserve">
+    <value>Very small picture for websites</value>
+  </data>
+  <data name="FormatGif" xml:space="preserve">
+    <value>Animated picture</value>
+  </data>
+  <data name="FormatBmp" xml:space="preserve">
+    <value>Windows bitmap</value>
+  </data>
+  <data name="FormatIco" xml:space="preserve">
+    <value>Windows icon</value>
+  </data>
+  <data name="FormatJxl" xml:space="preserve">
+    <value>JPEG XL picture</value>
+  </data>
+  <data name="FormatJp2" xml:space="preserve">
+    <value>JPEG 2000 picture</value>
+  </data>
+  <data name="FormatPcx" xml:space="preserve">
+    <value>Old Paintbrush picture</value>
+  </data>
+  <data name="FormatPpm" xml:space="preserve">
+    <value>Simple pixel picture</value>
+  </data>
+  <data name="FormatPdf" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="FormatTiff" xml:space="preserve">
+    <value>Scan or print picture</value>
+  </data>
+  <data name="FormatPsd" xml:space="preserve">
+    <value>Photoshop picture</value>
+  </data>
+  <data name="FormatTga" xml:space="preserve">
+    <value>Targa game texture</value>
+  </data>
+  <data name="FormatDds" xml:space="preserve">
+    <value>DirectX game texture</value>
+  </data>
+  <data name="FormatQoi" xml:space="preserve">
+    <value>Fast game picture</value>
+  </data>
+  <data name="FormatExr" xml:space="preserve">
+    <value>OpenEXR film picture</value>
+  </data>
+  <data name="FormatHdr" xml:space="preserve">
+    <value>High dynamic range picture</value>
+  </data>
+  <data name="FormatDpx" xml:space="preserve">
+    <value>Film scan</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>WinUtils Plus</value>
+  </data>
+  <data name="SectionCompress" xml:space="preserve">
+    <value>Compress</value>
+  </data>
+  <data name="SectionUpscale" xml:space="preserve">
+    <value>Upscale</value>
+  </data>
+  <data name="SectionBackground" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="SectionMetadata" xml:space="preserve">
+    <value>Metadata</value>
+  </data>
+  <data name="WordsConvert" xml:space="preserve">
+    <value>change format jpg png pdf heic webp photo picture video audio</value>
+  </data>
+  <data name="WordsCompress" xml:space="preserve">
+    <value>smaller shrink reduce size limit email upload photo picture pdf video</value>
+  </data>
+  <data name="WordsEditPdf" xml:space="preserve">
+    <value>merge split join combine rotate delete reorder pages sign signature add text</value>
+  </data>
+  <data name="WordsUpscale" xml:space="preserve">
+    <value>enlarge bigger sharpen photo picture</value>
+  </data>
+  <data name="WordsRemoveBackground" xml:space="preserve">
+    <value>cut out transparent photo picture</value>
+  </data>
+  <data name="WordsRemoveMetadata" xml:space="preserve">
+    <value>location camera exif private photo picture</value>
+  </data>
+  <data name="WordsStorageView" xml:space="preserve">
+    <value>disk space free clean</value>
+  </data>
+  <data name="WordsFindDuplicates" xml:space="preserve">
+    <value>same copies</value>
+  </data>
+  <data name="WordsUninstallLeftovers" xml:space="preserve">
+    <value>removed apps clean</value>
+  </data>
+  <data name="WordsMergeFolders" xml:space="preserve">
+    <value>combine join</value>
+  </data>
+  <data name="WordsCheckDownload" xml:space="preserve">
+    <value>checksum hash sha</value>
+  </data>
+  <data name="HomeQuestion" xml:space="preserve">
+    <value>What do you want to do?</value>
+  </data>
+  <data name="HomeNoTools" xml:space="preserve">
+    <value>No tools for these files yet</value>
+  </data>
+  <data name="JobRunningConvert" xml:space="preserve">
+    <value>Converting to {0}</value>
+  </data>
+  <data name="JobRunningCompress" xml:space="preserve">
+    <value>Compressing</value>
+  </data>
+  <data name="JobRunningEditPdf" xml:space="preserve">
+    <value>Saving</value>
+  </data>
+  <data name="JobDoneSmaller" xml:space="preserve">
+    <value>Saved as {0}, {1}, {2}% smaller</value>
+  </data>
+  <data name="ProblemAlreadySmall" xml:space="preserve">
+    <value>Already as small as it gets</value>
+  </data>
+  <data name="ProblemCannotCompress" xml:space="preserve">
+    <value>Can't compress this kind of file yet.</value>
+  </data>
+  <data name="ProblemProtected" xml:space="preserve">
+    <value>This PDF is protected. Open it, save a copy without the password, then try again.</value>
+  </data>
+  <data name="CompressHow.Text" xml:space="preserve">
+    <value>How small?</value>
+  </data>
+  <data name="CompressBest.Content" xml:space="preserve">
+    <value>Best quality</value>
+  </data>
+  <data name="CompressBalanced.Content" xml:space="preserve">
+    <value>Balanced</value>
+  </data>
+  <data name="CompressSmallest.Content" xml:space="preserve">
+    <value>Smallest</value>
+  </data>
+  <data name="CompressHintBest" xml:space="preserve">
+    <value>A little smaller</value>
+  </data>
+  <data name="CompressHintBalanced" xml:space="preserve">
+    <value>Looks the same</value>
+  </data>
+  <data name="CompressHintSmallest" xml:space="preserve">
+    <value>Some detail is lost</value>
+  </data>
+  <data name="CompressedFolder" xml:space="preserve">
+    <value>Compressed</value>
+  </data>
+  <data name="CompressedName" xml:space="preserve">
+    <value>{0} compressed</value>
+  </data>
+  <data name="MenuToJpg" xml:space="preserve">
+    <value>Convert to JPG</value>
+  </data>
+  <data name="MenuToPdf" xml:space="preserve">
+    <value>Convert to PDF</value>
+  </data>
+  <data name="MenuToOther" xml:space="preserve">
+    <value>Convert to other</value>
+  </data>
+  <data name="MenuCompress" xml:space="preserve">
+    <value>Compress</value>
+  </data>
+  <data name="MenuEditPdf" xml:space="preserve">
+    <value>Edit, merge or split</value>
+  </data>
+  <data name="MenuOpen" xml:space="preserve">
+    <value>Open in the app</value>
+  </data>
+  <data name="SettingsExplorer.Text" xml:space="preserve">
+    <value>File Explorer</value>
+  </data>
+  <data name="SettingsMenu.Text" xml:space="preserve">
+    <value>Show in the right-click menu</value>
+  </data>
+  <data name="SettingsMenuHint.Text" xml:space="preserve">
+    <value>Right-click a file, then Show more options</value>
+  </data>
+  <data name="PagesAdd.Label" xml:space="preserve">
+    <value>Add files</value>
+  </data>
+  <data name="PageEdit.Label" xml:space="preserve">
+    <value>Edit page</value>
+  </data>
+  <data name="PageTurnLeft.Label" xml:space="preserve">
+    <value>Turn left</value>
+  </data>
+  <data name="PageTurnRight.Label" xml:space="preserve">
+    <value>Turn right</value>
+  </data>
+  <data name="PageDelete.Label" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="PageUndo.Label" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="PageSelectAll.Label" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="PageEarlier.Label" xml:space="preserve">
+    <value>Move earlier</value>
+  </data>
+  <data name="PageLater.Label" xml:space="preserve">
+    <value>Move later</value>
+  </data>
+  <data name="PagesClear.Label" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
+  <data name="PageGrid.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="PageName" xml:space="preserve">
+    <value>Page {0}, {1}</value>
+  </data>
+  <data name="PageCountOne" xml:space="preserve">
+    <value>{0} page</value>
+  </data>
+  <data name="PageCountMany" xml:space="preserve">
+    <value>{0} pages</value>
+  </data>
+  <data name="PagesChosen" xml:space="preserve">
+    <value>, {0} selected</value>
+  </data>
+  <data name="PagesOpening" xml:space="preserve">
+    <value>Opening</value>
+  </data>
+  <data name="SaveAs.Text" xml:space="preserve">
+    <value>Save as</value>
+  </data>
+  <data name="SaveOnePdf.Content" xml:space="preserve">
+    <value>One PDF</value>
+  </data>
+  <data name="SaveSelected.Content" xml:space="preserve">
+    <value>Selected pages</value>
+  </data>
+  <data name="SaveSplit.Content" xml:space="preserve">
+    <value>Split</value>
+  </data>
+  <data name="PagesEach.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Pages in each file</value>
+  </data>
+  <data name="SplitIntoOne" xml:space="preserve">
+    <value>pages each, {0} file</value>
+  </data>
+  <data name="SplitIntoMany" xml:space="preserve">
+    <value>pages each, {0} files</value>
+  </data>
+  <data name="SavePdf.Content" xml:space="preserve">
+    <value>Save PDF</value>
+  </data>
+  <data name="NameEdited" xml:space="preserve">
+    <value>{0} edited</value>
+  </data>
+  <data name="NameMerged" xml:space="preserve">
+    <value>{0} merged</value>
+  </data>
+  <data name="NameSelected" xml:space="preserve">
+    <value>{0} selected pages</value>
+  </data>
+  <data name="NamePage" xml:space="preserve">
+    <value>{0} page {1}</value>
+  </data>
+  <data name="NamePages" xml:space="preserve">
+    <value>{0} pages {1}-{2}</value>
+  </data>
+  <data name="SplitFolder" xml:space="preserve">
+    <value>{0} split</value>
+  </data>
+  <data name="SavedFiles" xml:space="preserve">
+    <value>Saved {0} files in {1}</value>
+  </data>
+  <data name="FileProblem" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="AddText.Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="AddPicture.Text" xml:space="preserve">
+    <value>Picture</value>
+  </data>
+  <data name="DrawOrSign.Text" xml:space="preserve">
+    <value>Draw or sign</value>
+  </data>
+  <data name="ColorBlack.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="ColorBlue.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="ColorRed.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="TextSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Text size</value>
+  </data>
+  <data name="DeleteMark.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="CancelPage.Content" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="DonePage.Content" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="NewText" xml:space="preserve">
+    <value>Your text</value>
+  </data>
+  <data name="MarkText" xml:space="preserve">
+    <value>Text on the page</value>
+  </data>
+  <data name="MarkPicture" xml:space="preserve">
+    <value>Picture on the page</value>
+  </data>
+  <data name="MarkDrawing" xml:space="preserve">
+    <value>Drawing on the page</value>
+  </data>
+  <data name="AddTextButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="AddPictureButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Picture</value>
+  </data>
+  <data name="DrawButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Draw or sign</value>
+  </data>
+  <data name="SummarySelected" xml:space="preserve">
+    <value>{0} of {1} selected</value>
+  </data>
+  <data name="SelectedName" xml:space="preserve">
+    <value>{0}, selected</value>
+  </data>
+  <data name="RemoveSelected.Content" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ZoomIn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ZoomIn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ZoomOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ZoomOut.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ZoomReset.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Usual size</value>
+  </data>
+  <data name="ZoomNow" xml:space="preserve">
+    <value>Zoom {0}. Go back to the usual size</value>
+  </data>
+  <data name="ProblemAlreadyFits" xml:space="preserve">
+    <value>Already under that size</value>
+  </data>
+  <data name="ProblemCannotReachSize" xml:space="preserve">
+    <value>Can't get this file that small. Try a larger size.</value>
+  </data>
+  <data name="CompressCustom.Content" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="CompressHintCustom" xml:space="preserve">
+    <value>As good as fits</value>
+  </data>
+  <data name="CompressUnder.Text" xml:space="preserve">
+    <value>Each file under</value>
+  </data>
+  <data name="CompressSize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Largest size</value>
+  </data>
+  <data name="CompressUnit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>KB or MB</value>
   </data>
 </root>

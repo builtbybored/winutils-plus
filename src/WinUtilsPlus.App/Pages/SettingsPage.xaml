@@ -3,109 +3,134 @@
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ScrollViewer>
-    <StackPanel MaxWidth="760" Padding="40,32,40,40">
-      <TextBlock x:Uid="SettingsTitle" Style="{StaticResource PageTitle}" />
+    <!-- The grid keeps the page centered when the window is wider than the content may be. -->
+    <Grid>
+      <StackPanel MaxWidth="760" Padding="40,32,40,40">
+        <TextBlock x:Uid="SettingsTitle" Style="{StaticResource PageTitle}" />
 
-      <TextBlock x:Uid="SettingsLook" Margin="0,28,0,12" Style="{StaticResource SectionTitle}" />
-      <Border Style="{StaticResource Card}">
-        <StackPanel Padding="20,16" Spacing="10">
-          <TextBlock x:Uid="SettingsTheme" Style="{StaticResource BodyText}" />
-          <StackPanel x:Name="Themes" Orientation="Horizontal" Spacing="8">
-            <RadioButton
-              x:Uid="ThemeSystem"
-              Checked="OnThemeChecked"
-              GroupName="Theme"
-              Style="{StaticResource WideChoiceButton}"
-              Tag="System" />
-            <RadioButton
-              x:Uid="ThemeLight"
-              Checked="OnThemeChecked"
-              GroupName="Theme"
-              Style="{StaticResource WideChoiceButton}"
-              Tag="Light" />
-            <RadioButton
-              x:Uid="ThemeDark"
-              Checked="OnThemeChecked"
-              GroupName="Theme"
-              Style="{StaticResource WideChoiceButton}"
-              Tag="Dark" />
-          </StackPanel>
-        </StackPanel>
-      </Border>
-
-      <TextBlock x:Uid="SettingsSaving" Margin="0,28,0,12" Style="{StaticResource SectionTitle}" />
-      <Border Style="{StaticResource Card}">
-        <StackPanel>
+        <TextBlock x:Uid="SettingsLook" Margin="0,28,0,12" Style="{StaticResource SectionTitle}" />
+        <Border Style="{StaticResource Card}">
           <StackPanel Padding="20,16" Spacing="10">
-            <TextBlock x:Uid="SettingsSaveTo" Style="{StaticResource BodyText}" />
-            <StackPanel x:Name="Places" Orientation="Horizontal" Spacing="8">
+            <TextBlock x:Uid="SettingsTheme" Style="{StaticResource BodyText}" />
+            <StackPanel x:Name="Themes" Orientation="Horizontal" Spacing="8">
               <RadioButton
-                x:Uid="SaveOriginal"
-                Checked="OnPlaceChecked"
-                GroupName="Place"
+                x:Uid="ThemeSystem"
+                Checked="OnThemeChecked"
+                GroupName="Theme"
                 Style="{StaticResource WideChoiceButton}"
-                Tag="Original" />
+                Tag="System" />
               <RadioButton
-                x:Uid="SaveFolder"
-                Checked="OnPlaceChecked"
-                GroupName="Place"
+                x:Uid="ThemeLight"
+                Checked="OnThemeChecked"
+                GroupName="Theme"
                 Style="{StaticResource WideChoiceButton}"
-                Tag="Folder" />
+                Tag="Light" />
               <RadioButton
-                x:Uid="SaveAsk"
-                Checked="OnPlaceChecked"
-                GroupName="Place"
+                x:Uid="ThemeDark"
+                Checked="OnThemeChecked"
+                GroupName="Theme"
                 Style="{StaticResource WideChoiceButton}"
-                Tag="Ask" />
+                Tag="Dark" />
             </StackPanel>
-            <Grid x:Name="FolderLine" ColumnSpacing="12">
+          </StackPanel>
+        </Border>
+
+        <TextBlock x:Uid="SettingsSaving" Margin="0,28,0,12" Style="{StaticResource SectionTitle}" />
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <StackPanel Padding="20,16" Spacing="10">
+              <TextBlock x:Uid="SettingsSaveTo" Style="{StaticResource BodyText}" />
+              <StackPanel x:Name="Places" Orientation="Horizontal" Spacing="8">
+                <RadioButton
+                  x:Uid="SaveOriginal"
+                  Checked="OnPlaceChecked"
+                  GroupName="Place"
+                  Style="{StaticResource WideChoiceButton}"
+                  Tag="Original" />
+                <RadioButton
+                  x:Uid="SaveFolder"
+                  Checked="OnPlaceChecked"
+                  GroupName="Place"
+                  Style="{StaticResource WideChoiceButton}"
+                  Tag="Folder" />
+                <RadioButton
+                  x:Uid="SaveAsk"
+                  Checked="OnPlaceChecked"
+                  GroupName="Place"
+                  Style="{StaticResource WideChoiceButton}"
+                  Tag="Ask" />
+              </StackPanel>
+              <Grid x:Name="FolderLine" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon FontSize="16" Glyph="&#xE8B7;" Style="{StaticResource AccentIcon}" />
+                <TextBlock x:Name="FolderPath" Grid.Column="1" Style="{StaticResource SecondaryText}" />
+                <Button
+                  x:Uid="ChangeFolder"
+                  Grid.Column="2"
+                  Click="OnChangeFolder"
+                  Foreground="{ThemeResource AccentTextBrush}"
+                  Style="{StaticResource QuietButton}" />
+              </Grid>
+            </StackPanel>
+            <Grid Style="{StaticResource CardLine}">
               <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
-              <FontIcon FontSize="16" Glyph="&#xE8B7;" Style="{StaticResource AccentIcon}" />
-              <TextBlock x:Name="FolderPath" Grid.Column="1" Style="{StaticResource SecondaryText}" />
-              <Button
-                x:Uid="ChangeFolder"
-                Grid.Column="2"
-                Click="OnChangeFolder"
-                Foreground="{ThemeResource AccentTextBrush}"
-                Style="{StaticResource QuietButton}" />
+              <TextBlock x:Name="GroupLabel" x:Uid="SettingsGroup" Style="{StaticResource BodyText}" />
+              <ToggleSwitch
+                x:Name="GroupSwitch"
+                Grid.Column="1"
+                MinWidth="0"
+                AutomationProperties.LabeledBy="{x:Bind GroupLabel}"
+                OffContent=""
+                OnContent=""
+                Toggled="OnToggled" />
+            </Grid>
+            <Grid Style="{StaticResource CardLine}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock x:Name="OpenLabel" x:Uid="SettingsOpen" Style="{StaticResource BodyText}" />
+              <ToggleSwitch
+                x:Name="OpenSwitch"
+                Grid.Column="1"
+                MinWidth="0"
+                AutomationProperties.LabeledBy="{x:Bind OpenLabel}"
+                OffContent=""
+                OnContent=""
+                Toggled="OnToggled" />
             </Grid>
           </StackPanel>
-          <Grid Style="{StaticResource CardLine}">
+        </Border>
+
+        <TextBlock x:Uid="SettingsExplorer" Margin="0,28,0,12" Style="{StaticResource SectionTitle}" />
+        <Border Style="{StaticResource Card}">
+          <Grid BorderThickness="0" Style="{StaticResource CardLine}">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock x:Name="GroupLabel" x:Uid="SettingsGroup" Style="{StaticResource BodyText}" />
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <TextBlock x:Name="MenuLabel" x:Uid="SettingsMenu" Style="{StaticResource BodyText}" />
+              <TextBlock x:Uid="SettingsMenuHint" Style="{StaticResource SecondaryText}" />
+            </StackPanel>
             <ToggleSwitch
-              x:Name="GroupSwitch"
+              x:Name="MenuSwitch"
               Grid.Column="1"
               MinWidth="0"
-              AutomationProperties.LabeledBy="{x:Bind GroupLabel}"
+              AutomationProperties.LabeledBy="{x:Bind MenuLabel}"
               OffContent=""
               OnContent=""
-              Toggled="OnToggled" />
+              Toggled="OnMenuToggled" />
           </Grid>
-          <Grid Style="{StaticResource CardLine}">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock x:Name="OpenLabel" x:Uid="SettingsOpen" Style="{StaticResource BodyText}" />
-            <ToggleSwitch
-              x:Name="OpenSwitch"
-              Grid.Column="1"
-              MinWidth="0"
-              AutomationProperties.LabeledBy="{x:Bind OpenLabel}"
-              OffContent=""
-              OnContent=""
-              Toggled="OnToggled" />
-          </Grid>
-        </StackPanel>
-      </Border>
-    </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
   </ScrollViewer>
 </Page>

@@ -13,7 +13,7 @@ namespace WinUtilsPlus.App.Controls;
 public sealed partial class JobIndicator : UserControl
 {
     private IReadOnlyList<Job> _seen = [];
-    private bool _isToolOpen;
+    private string? _openTool;
     private bool _wasRunning;
 
     public JobIndicator()
@@ -25,15 +25,18 @@ public sealed partial class JobIndicator : UserControl
 
     public event EventHandler? OpenRequested;
 
-    public bool IsToolOpen
+    /// <summary>The tool on screen. Its own page already shows how its jobs are going.</summary>
+    public string? OpenTool
     {
-        get => _isToolOpen;
+        get => _openTool;
         set
         {
-            _isToolOpen = value;
+            _openTool = value;
             Refresh();
         }
     }
+
+    private bool IsToolOpen => _openTool == Workspace.Jobs.Tool;
 
     private void Refresh()
     {
@@ -46,10 +49,16 @@ public sealed partial class JobIndicator : UserControl
 
         bool visible = !IsToolOpen && jobs.Batch.Count > 0 && !ReferenceEquals(_seen, jobs.Batch);
         Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (!visible)
+        {
+            Ring.IsActive = false;
+            _wasRunning = running;
+            return;
+        }
 
         int finished = jobs.FinishedInBatch;
         int failed = jobs.Batch.Count(job => job.State == JobState.Failed);
-        Ring.IsActive = running && visible;
+        Ring.IsActive = running;
         Ring.IsIndeterminate = finished == 0;
         Ring.Maximum = Math.Max(1, jobs.Batch.Count);
         Ring.Value = finished;
@@ -59,9 +68,9 @@ public sealed partial class JobIndicator : UserControl
         Label.Text = running ? Text.Format("IndicatorRunning", finished, jobs.Batch.Count)
             : failed > 0 ? Text.Format("BatchFailed", failed)
             : Text.Get("IndicatorDone");
-        AutomationProperties.SetName(OpenButton, Text.Format("IndicatorName", JobText.Summary(jobs)));
+        AutomationProperties.SetName(OpenButton, Text.Format("IndicatorName", JobText.Summary(jobs), Text.Get($"Tool{jobs.Tool}")));
 
-        if (visible && _wasRunning && !running)
+        if (_wasRunning && !running)
         {
             FrameworkElementAutomationPeer.FromElement(OpenButton)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
         }

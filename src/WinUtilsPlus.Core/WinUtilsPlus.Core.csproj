@@ -1,11 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- The PDF library is called directly. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="WinUtilsPlus.Core.Tests" />
+    <PackageReference Include="bblanchon.PDFium.Win32" />
     <PackageReference Include="Magick.NET-Q8-x64" GeneratePathProperty="true" />
-    <!-- The licenses of the parts inside the image library have to ship with the app. -->
+    <!-- The licenses of the libraries and the parts inside them have to ship with the app. -->
+    <None Include="Licenses\*" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(PkgMagick_NET-Q8-x64)\Notice.txt" Link="licenses\Magick.NET.txt" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 </Project>
