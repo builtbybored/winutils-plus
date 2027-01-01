@@ -209,6 +209,89 @@ public class FileCompressorTests
     }
 
     [TestMethod]
+    [DataRow("photo.jpg", MagickFormat.Jpeg)]
+    [DataRow("photo.png", MagickFormat.Png)]
+    [DataRow("photo.webp", MagickFormat.WebP)]
+    [DataRow("photo.avif", MagickFormat.Avif)]
+    [DataRow("photo.jxl", MagickFormat.Jxl)]
+    [DataRow("photo.gif", MagickFormat.Gif)]
+    public void Gets_a_picture_under_a_chosen_size(string name, MagickFormat format)
+    {
+        using TemporaryFolder folder = new();
+        string source = WritePhoto(folder, name, format);
+        long before = new FileInfo(source).Length;
+        foreach (long largest in new[] { before * 3 / 4, before / 6 })
+        {
+            JobResult result = CompressTo(source, largest);
+
+            Assert.IsLessThanOrEqualTo(largest, new FileInfo(result.Path).Length);
+            using MagickImage picture = new(result.Path);
+            Assert.AreEqual(4.0 / 3, (double)picture.Width / picture.Height, 0.1);
+        }
+    }
+
+    [TestMethod]
+    public void Uses_most_of_the_chosen_size_and_keeps_the_pixels_when_it_can()
+    {
+        using TemporaryFolder folder = new();
+        string source = WritePhoto(folder, "photo.jpg", MagickFormat.Jpeg);
+        long largest = new FileInfo(source).Length / 3;
+
+        JobResult result = CompressTo(source, largest);
+
+        Assert.IsGreaterThan(largest / 2, result.Size!.Value);
+        Assert.AreEqual(400u, new MagickImageInfo(result.Path).Width);
+    }
+
+    [TestMethod]
+    public void A_moving_gif_under_a_chosen_size_keeps_moving()
+    {
+        using TemporaryFolder folder = new();
+        string source = folder.PathOf("party.gif");
+        using (MagickImageCollection frames = [])
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                frames.Add(new MagickImage("plasma:fractal", new MagickReadSettings { Width = 160, Height = 160 }) { AnimationDelay = 20 });
+            }
+
+            frames.Write(source, MagickFormat.Gif);
+        }
+
+        using MagickImageCollection result = new(CompressTo(source, new FileInfo(source).Length / 5).Path);
+
+        Assert.HasCount(4, result);
+        Assert.AreEqual(20u, result[1].AnimationDelay);
+    }
+
+    [TestMethod]
+    public void Gets_a_pdf_under_a_chosen_size()
+    {
+        using TemporaryFolder folder = new();
+        string source = PdfSamples.WritePicture(folder, "scan.pdf", asJpg: true);
+        long largest = new FileInfo(source).Length / 8;
+
+        JobResult result = CompressTo(source, largest);
+
+        Assert.IsLessThanOrEqualTo(largest, result.Size!.Value);
+        using PdfSource before = PdfSource.Open(source);
+        using PdfSource after = PdfSource.Open(result.Path);
+        Assert.IsLessThan(15, PdfSamples.Difference(new(before, 0), new(after, 0)));
+    }
+
+    [TestMethod]
+    public void Says_when_a_chosen_size_makes_no_sense()
+    {
+        using TemporaryFolder folder = new();
+        string photo = WritePhoto(folder, "photo.jpg", MagickFormat.Jpeg);
+
+        Assert.AreEqual(
+            JobProblem.AlreadyFits, Assert.ThrowsExactly<JobException>(() => CompressTo(photo, long.MaxValue)).Problem);
+        Assert.AreEqual(JobProblem.CannotReachSize, Assert.ThrowsExactly<JobException>(() => CompressTo(photo, 20)).Problem);
+        Assert.HasCount(1, folder.FileNames);
+    }
+
+    [TestMethod]
     public void Knows_from_the_name_what_it_can_compress()
     {
         Assert.IsTrue(FileCompressor.CanCompress("a.JPG"));
@@ -225,6 +308,11 @@ public class FileCompressorTests
     private static JobResult Compress(string path, CompressLevel level)
     {
         return FileCompressor.Compress(path, level, Path.GetFileNameWithoutExtension(path) + " small", CancellationToken.None);
+    }
+
+    private static JobResult CompressTo(string path, long largest)
+    {
+        return FileCompressor.CompressTo(path, largest, Path.GetFileNameWithoutExtension(path) + " small", CancellationToken.None);
     }
 
     private static string WritePhoto(TemporaryFolder folder, string name, MagickFormat format)

@@ -27,6 +27,50 @@ public static class FileCompressor
     public static JobResult Compress(
         string path, CompressLevel level, string name, CancellationToken cancel, ResultFolder? folder = null)
     {
+        return Save(path, name, cancel, folder, (format, before, stream) =>
+        {
+            if (format == Formats.Pdf)
+            {
+                PdfCompressor.Compress(path, level, stream, cancel);
+            }
+            else
+            {
+                PictureCompressor.Compress(path, format, level, stream, cancel);
+            }
+
+            if (stream.Length > before * WorthSaving)
+            {
+                throw new JobException(JobProblem.AlreadySmall);
+            }
+        });
+    }
+
+    /// <summary>Gets a file under a size in bytes, with as little loss as possible.</summary>
+    /// <exception cref="JobException">It is that small already, or can't get that small. The exception says which.</exception>
+    public static JobResult CompressTo(
+        string path, long largest, string name, CancellationToken cancel, ResultFolder? folder = null)
+    {
+        return Save(path, name, cancel, folder, (format, before, stream) =>
+        {
+            if (before <= largest)
+            {
+                throw new JobException(JobProblem.AlreadyFits);
+            }
+
+            if (format == Formats.Pdf)
+            {
+                PdfCompressor.CompressTo(path, largest, stream, cancel);
+            }
+            else
+            {
+                PictureCompressor.CompressTo(path, format, largest, stream, cancel);
+            }
+        });
+    }
+
+    private static JobResult Save(
+        string path, string name, CancellationToken cancel, ResultFolder? folder, Action<FileFormat, long, Stream> compress)
+    {
         cancel.ThrowIfCancellationRequested();
         FileFormat? format = FileConverter.Detect(path);
         if (format is null || !CanCompress(format))
@@ -46,20 +90,8 @@ public static class FileCompressor
                     : format.Extension,
                 stream =>
                 {
-                    if (format == Formats.Pdf)
-                    {
-                        PdfCompressor.Compress(path, level, stream, cancel);
-                    }
-                    else
-                    {
-                        PictureCompressor.Compress(path, format, level, stream, cancel);
-                    }
-
+                    compress(format, before, stream);
                     after = stream.Length;
-                    if (after > before * WorthSaving)
-                    {
-                        throw new JobException(JobProblem.AlreadySmall);
-                    }
                 },
                 cancel);
             return new JobResult(saved, Size: after);

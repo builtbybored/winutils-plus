@@ -25,6 +25,8 @@ public enum JobProblem
     Protected,
     CannotCompress,
     AlreadySmall,
+    AlreadyFits,
+    CannotReachSize,
     Unknown,
 }
 
@@ -56,7 +58,7 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
 
     public string Target { get; } = target;
 
-    /// <summary>The tool this job belongs to, because one list of files is shared by all tools.</summary>
+    /// <summary>The tool this job belongs to, because they all share one queue.</summary>
     public string Tool { get; init; } = "";
 
     public JobState State { get; private set; }
@@ -91,7 +93,7 @@ public sealed class Job(SelectedFile file, string target, Func<CancellationToken
         catch (JobException error)
         {
             Problem = error.Problem;
-            Set(Problem is JobProblem.AlreadyInFormat or JobProblem.AlreadySmall ? JobState.Skipped : JobState.Failed);
+            Set(Problem is JobProblem.AlreadyInFormat or JobProblem.AlreadySmall or JobProblem.AlreadyFits ? JobState.Skipped : JobState.Failed);
         }
         catch (Exception)
         {

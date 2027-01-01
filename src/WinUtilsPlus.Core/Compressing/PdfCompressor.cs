@@ -9,11 +9,35 @@ namespace WinUtilsPlus.Core.Compressing;
 internal static class PdfCompressor
 {
     private const int SmallPicture = 10_000;
+    private const double MostDotsPerInch = 220;
     private const int LargestFile = 1_500_000_000;
 
     private static ReadOnlySpan<byte> JpgStart => [0xFF, 0xD8, 0xFF];
 
     public static void Compress(string path, CompressLevel level, Stream result, CancellationToken cancel)
+    {
+        (int dotsPerInch, uint quality) = level switch
+        {
+            CompressLevel.Best => (220, 85u),
+            CompressLevel.Balanced => (150, 72u),
+            _ => (110, 50u),
+        };
+        Compress(path, (write, stream) => write(dotsPerInch, quality, stream), result, cancel);
+    }
+
+    public static void CompressTo(string path, long largest, Stream result, CancellationToken cancel)
+    {
+        Compress(
+            path,
+            (write, stream) => SizeSearch.Write(
+                largest, (strength, attempt) => write(MostDotsPerInch * strength.Scale, strength.Quality, attempt), stream, cancel),
+            result,
+            cancel);
+    }
+
+    /// <param name="run">Writes the file once or more, with the dots per inch and quality it picks.</param>
+    private static void Compress(
+        string path, Action<Action<double, uint, Stream>, Stream> run, Stream result, CancellationToken cancel)
     {
         using PdfSource source = PdfSource.Open(path, cancel);
         byte[] plain;
@@ -31,28 +55,26 @@ internal static class PdfCompressor
 
         try
         {
-            PdfFile file = PdfFile.Read(plain);
-            (int dotsPerInch, uint quality) = level switch
-            {
-                CompressLevel.Best => (220, 85u),
-                CompressLevel.Balanced => (150, 72u),
-                _ => (110, 50u),
-            };
-
             // No picture can be shown larger than the largest page, so more dots than that are wasted.
             double longestPage = Enumerable.Range(0, source.PageCount)
                 .Select(page => source.SizeOf(page)).Max(size => Math.Max(size.Width, size.Height));
-            uint longestSide = (uint)Math.Clamp(longestPage / 72 * dotsPerInch, 200, 20_000);
-            foreach (int number in file.Objects.Keys.ToArray())
-            {
-                cancel.ThrowIfCancellationRequested();
-                if (Shrink(file, file.Objects[number], longestSide, quality) is PdfObject smaller)
+            run(
+                (dotsPerInch, quality, stream) =>
                 {
-                    file.Objects[number] = smaller;
-                }
-            }
+                    PdfFile file = PdfFile.Read(plain);
+                    uint longestSide = (uint)Math.Clamp(longestPage / 72 * dotsPerInch, 100, 20_000);
+                    foreach (int number in file.Objects.Keys.ToArray())
+                    {
+                        cancel.ThrowIfCancellationRequested();
+                        if (Shrink(file, file.Objects[number], longestSide, quality) is PdfObject smaller)
+                        {
+                            file.Objects[number] = smaller;
+                        }
+                    }
 
-            file.Write(result);
+                    file.Write(stream);
+                },
+                result);
         }
         catch (Exception error) when (error is FormatException or OverflowException or ArgumentException or IndexOutOfRangeException)
         {
