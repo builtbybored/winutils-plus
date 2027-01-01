@@ -1,10 +1,8 @@
-using Microsoft.UI.Xaml.Markup;
-using Microsoft.UI.Xaml.Media;
-
 namespace WinUtilsPlus.App.Tools;
 
-public enum ToolCategory
+public enum Section
 {
+    Home,
     Images,
     Pdf,
     Media,
@@ -12,19 +10,39 @@ public enum ToolCategory
     Files,
 }
 
-/// <summary>What a tool card shows. The words are in Strings/en-US/Resources.resw under the tool's id.</summary>
-public sealed class ToolInfo(string id, ToolCategory category, string iconPath)
+/// <summary>One entry in the left bar. Icons come from the Segoe Fluent Icons font in Windows 11.</summary>
+public sealed class SectionInfo(Section section, string glyph)
+{
+    public Section Section { get; } = section;
+
+    public string Glyph { get; } = glyph;
+
+    public string Label => Text.Get($"Section{Section}");
+
+    /// <summary>Screen readers use this as the name of the list item.</summary>
+    public override string ToString()
+    {
+        return Label;
+    }
+}
+
+public sealed class ToolInfo(string id, Section section, string glyph)
 {
     public string Id { get; } = id;
 
-    public ToolCategory Category { get; } = category;
+    public Section Section { get; } = section;
 
-    public string DisplayName => Text.Get($"Tool{Id}Name");
+    public string Glyph { get; } = glyph;
 
-    public string Description => Text.Get($"Tool{Id}Description");
+    public string DisplayName => Text.Get($"Tool{Id}");
+
+    public string SectionName => Text.Get($"Section{Section}");
 
     public string AccessibleName => Text.Format("ComingSoonAccessibleName", DisplayName);
 
-    /// <summary>A new shape each time, because a shape can only be used in one place.</summary>
-    public Geometry Icon => (Geometry)XamlBindingHelper.ConvertValue(typeof(Geometry), iconPath);
+    /// <summary>Screen readers use this as the name of the list item.</summary>
+    public override string ToString()
+    {
+        return AccessibleName;
+    }
 }

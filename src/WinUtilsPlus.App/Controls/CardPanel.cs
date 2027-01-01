@@ -7,7 +7,7 @@ namespace WinUtilsPlus.App.Controls;
 /// <summary>Fits as many equal columns as it can. Each row is as tall as its tallest card, so large text is not cut off.</summary>
 public sealed partial class CardPanel : Panel
 {
-    private const double MinColumnWidth = 200;
+    private const double MinColumnWidth = 210;
     private const double Gap = 12;
 
     protected override Size MeasureOverride(Size availableSize)

@@ -2,39 +2,62 @@ namespace WinUtilsPlus.App.Tools;
 
 public static class ToolCatalog
 {
-    private const string ConvertIcon = "M4 8h13l-4-4M20 16H7l4 4";
-    private const string CompressIcon = "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5";
-    private const string ShrinkIcon = "M4 19h16M6 19V9M12 19V5M18 19v-6M15 10l3 3 3-3";
-
-    private static readonly ToolInfo[] All =
-    [
-        new("Convert", ToolCategory.Images, ConvertIcon),
-        new("Compress", ToolCategory.Images, CompressIcon),
-        new("Shrink", ToolCategory.Images, ShrinkIcon),
-        new("Upscale", ToolCategory.Images, "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"),
-        new("RemoveBackground", ToolCategory.Images, "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8M5 20c0-4 3-6 7-6s7 2 7 6"),
-        new("RemoveMetadata", ToolCategory.Images, "M4 4h8l8 8-8 8-8-8zM8 8h.01"),
-        new("MergePdfs", ToolCategory.Pdf, "M5 4h6v7H5zM13 13h6v7h-6zM11 8h5v5"),
-        new("SplitPdf", ToolCategory.Pdf, "M5 3h14v7H5zM5 14h14v7H5zM3 12h18"),
-        new("EditPdf", ToolCategory.Pdf, "M4 20l1-5L16 4l4 4L9 19z"),
-        new("CompressPdf", ToolCategory.Pdf, CompressIcon),
-        new("ConvertMedia", ToolCategory.Media, ConvertIcon),
-        new("CompressVideo", ToolCategory.Media, CompressIcon),
-        new("ShrinkVideo", ToolCategory.Media, ShrinkIcon),
-        new("StorageView", ToolCategory.Storage, "M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0"),
-        new("FindDuplicates", ToolCategory.Storage, "M4 4h11v11H4zM9 15v5h11V9h-5"),
-        new("UninstallLeftovers", ToolCategory.Storage, "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"),
-        new("MergeFolders", ToolCategory.Files, "M3 6h7l2 3h9v10H3z"),
-        new("CheckDownload", ToolCategory.Files, "M4 12l5 5L20 6"),
-    ];
+    private const string ConvertIcon = "\uE8AB";
+    private const string CompressIcon = "\uE73F";
+    private const string ShrinkIcon = "\uED5E";
 
     private static readonly string[] PopularIds =
-        ["Convert", "Compress", "Shrink", "Upscale", "RemoveBackground", "MergePdfs", "EditPdf", "StorageView"];
+        ["Convert", "Compress", "Shrink", "MergePdfs", "EditPdf", "ConvertMedia", "RemoveBackground", "StorageView"];
 
-    public static IEnumerable<ToolInfo> Popular => PopularIds.Select(id => All.Single(tool => tool.Id == id));
+    public static IReadOnlyList<SectionInfo> Sections { get; } =
+    [
+        new(Section.Home, "\uE80F"),
+        new(Section.Images, "\uE8B9"),
+        new(Section.Pdf, "\uEA90"),
+        new(Section.Media, "\uE714"),
+        new(Section.Storage, "\uEDA2"),
+        new(Section.Files, "\uE8B7"),
+    ];
 
-    public static IEnumerable<ToolInfo> In(ToolCategory category)
+    public static IReadOnlyList<ToolInfo> All { get; } =
+    [
+        new("Convert", Section.Images, ConvertIcon),
+        new("Compress", Section.Images, CompressIcon),
+        new("Shrink", Section.Images, ShrinkIcon),
+        new("Upscale", Section.Images, "\uE740"),
+        new("RemoveBackground", Section.Images, "\uE77B"),
+        new("RemoveMetadata", Section.Images, "\uE8EC"),
+        new("MergePdfs", Section.Pdf, "\uEA3C"),
+        new("SplitPdf", Section.Pdf, "\uE8C6"),
+        new("EditPdf", Section.Pdf, "\uE70F"),
+        new("CompressPdf", Section.Pdf, CompressIcon),
+        new("ConvertMedia", Section.Media, ConvertIcon),
+        new("CompressVideo", Section.Media, CompressIcon),
+        new("ShrinkVideo", Section.Media, ShrinkIcon),
+        new("StorageView", Section.Storage, "\uEDA2"),
+        new("FindDuplicates", Section.Storage, "\uE8C8"),
+        new("UninstallLeftovers", Section.Storage, "\uE74D"),
+        new("MergeFolders", Section.Files, "\uE8DE"),
+        new("CheckDownload", Section.Files, "\uE73E"),
+    ];
+
+    public static IReadOnlyList<ToolInfo> Popular { get; } =
+        [.. PopularIds.Select(id => All.Single(tool => tool.Id == id))];
+
+    public static IReadOnlyList<ToolInfo> In(Section section)
     {
-        return All.Where(tool => tool.Category == category);
+        return [.. All.Where(tool => tool.Section == section)];
+    }
+
+    public static IReadOnlyList<ToolInfo> Search(string words)
+    {
+        string[] parts = words.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return [.. All.Where(tool => parts.All(part => Matches(tool, part)))];
+    }
+
+    private static bool Matches(ToolInfo tool, string word)
+    {
+        return tool.DisplayName.Contains(word, StringComparison.CurrentCultureIgnoreCase)
+            || tool.SectionName.Contains(word, StringComparison.CurrentCultureIgnoreCase);
     }
 }

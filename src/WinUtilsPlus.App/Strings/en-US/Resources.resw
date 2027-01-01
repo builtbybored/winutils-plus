@@ -12,190 +12,133 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Menu.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+  <data name="SectionBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sections</value>
+  </data>
+  <data name="ToolList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Tools</value>
   </data>
-  <data name="MenuHome.Label" xml:space="preserve">
+  <data name="SectionHome" xml:space="preserve">
     <value>Home</value>
   </data>
-  <data name="MenuImages.Label" xml:space="preserve">
+  <data name="SectionImages" xml:space="preserve">
     <value>Images</value>
   </data>
-  <data name="MenuPdf.Label" xml:space="preserve">
+  <data name="SectionPdf" xml:space="preserve">
     <value>PDF</value>
   </data>
-  <data name="MenuMedia.Label" xml:space="preserve">
-    <value>Video and audio</value>
+  <data name="SectionMedia" xml:space="preserve">
+    <value>Media</value>
   </data>
-  <data name="MenuStorage.Label" xml:space="preserve">
+  <data name="SectionStorage" xml:space="preserve">
     <value>Storage</value>
   </data>
-  <data name="MenuFiles.Label" xml:space="preserve">
-    <value>Folders and files</value>
+  <data name="SectionFiles" xml:space="preserve">
+    <value>Files</value>
   </data>
-  <data name="CategoryImages" xml:space="preserve">
-    <value>Images</value>
+  <data name="Search.PlaceholderText" xml:space="preserve">
+    <value>Search tools</value>
   </data>
-  <data name="CategoryPdf" xml:space="preserve">
-    <value>PDF</value>
-  </data>
-  <data name="CategoryMedia" xml:space="preserve">
-    <value>Video and audio</value>
-  </data>
-  <data name="CategoryStorage" xml:space="preserve">
-    <value>Storage</value>
-  </data>
-  <data name="CategoryFiles" xml:space="preserve">
-    <value>Folders and files</value>
+  <data name="Search.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search tools</value>
   </data>
   <data name="HomeTitle.Text" xml:space="preserve">
     <value>What do you want to do?</value>
   </data>
-  <data name="DropArea.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Drop files here, or select to choose them</value>
+  <data name="PopularTitle.Text" xml:space="preserve">
+    <value>Tools</value>
   </data>
-  <data name="DropAreaTitle.Text" xml:space="preserve">
+  <data name="DropTitle.Text" xml:space="preserve">
     <value>Drop files here</value>
   </data>
-  <data name="DropAreaHint.Text" xml:space="preserve">
-    <value>or select to choose them. You will only see tools that fit.</value>
+  <data name="DropNow.Text" xml:space="preserve">
+    <value>Drop to add</value>
   </data>
-  <data name="PopularTitle.Text" xml:space="preserve">
-    <value>Popular tools</value>
+  <data name="ChooseFiles.Content" xml:space="preserve">
+    <value>Choose files</value>
   </data>
-  <data name="RunsOnThisPc.Text" xml:space="preserve">
-    <value>Everything runs on this PC.</value>
+  <data name="AddFiles.Text" xml:space="preserve">
+    <value>Add files</value>
   </data>
-  <data name="ComingSoonBadge.Text" xml:space="preserve">
+  <data name="AddFilesButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Add files</value>
+  </data>
+  <data name="ClearFiles.Content" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
+  <data name="SummaryOne" xml:space="preserve">
+    <value>{0} file, {1}</value>
+  </data>
+  <data name="SummaryMany" xml:space="preserve">
+    <value>{0} files, {1}</value>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>Remove {0} from the list</value>
+  </data>
+  <data name="Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="CannotRead" xml:space="preserve">
+    <value>Can't read</value>
+  </data>
+  <data name="ComingSoon.Text" xml:space="preserve">
     <value>Coming soon</value>
   </data>
   <data name="ComingSoonAccessibleName" xml:space="preserve">
     <value>{0}, coming soon</value>
   </data>
-  <data name="ChosenTitleOne" xml:space="preserve">
-    <value>1 file chosen</value>
-  </data>
-  <data name="ChosenTitleMany" xml:space="preserve">
-    <value>{0} files chosen</value>
-  </data>
-  <data name="ChosenFolder" xml:space="preserve">
-    <value>Folder</value>
-  </data>
-  <data name="ChosenUnreadable" xml:space="preserve">
-    <value>Can't read this file</value>
-  </data>
-  <data name="ChosenNote" xml:space="preserve">
-    <value>Tools for your files are coming soon.</value>
-  </data>
-  <data name="ChosenNoteMore" xml:space="preserve">
-    <value>And {0} more. Tools for your files are coming soon.</value>
-  </data>
-  <data name="ToolConvertName" xml:space="preserve">
+  <data name="ToolConvert" xml:space="preserve">
     <value>Convert</value>
   </data>
-  <data name="ToolConvertDescription" xml:space="preserve">
-    <value>Change a photo to another format, HEIC included.</value>
-  </data>
-  <data name="ToolCompressName" xml:space="preserve">
+  <data name="ToolCompress" xml:space="preserve">
     <value>Compress</value>
   </data>
-  <data name="ToolCompressDescription" xml:space="preserve">
-    <value>Make a photo smaller.</value>
-  </data>
-  <data name="ToolShrinkName" xml:space="preserve">
+  <data name="ToolShrink" xml:space="preserve">
     <value>Shrink to a size</value>
   </data>
-  <data name="ToolShrinkDescription" xml:space="preserve">
-    <value>Get under an upload or email limit.</value>
-  </data>
-  <data name="ToolUpscaleName" xml:space="preserve">
+  <data name="ToolUpscale" xml:space="preserve">
     <value>Upscale</value>
   </data>
-  <data name="ToolUpscaleDescription" xml:space="preserve">
-    <value>Make a small photo bigger and sharper.</value>
-  </data>
-  <data name="ToolRemoveBackgroundName" xml:space="preserve">
+  <data name="ToolRemoveBackground" xml:space="preserve">
     <value>Remove background</value>
   </data>
-  <data name="ToolRemoveBackgroundDescription" xml:space="preserve">
-    <value>Keep only the subject.</value>
-  </data>
-  <data name="ToolRemoveMetadataName" xml:space="preserve">
+  <data name="ToolRemoveMetadata" xml:space="preserve">
     <value>Remove metadata</value>
   </data>
-  <data name="ToolRemoveMetadataDescription" xml:space="preserve">
-    <value>Delete hidden location and camera details.</value>
-  </data>
-  <data name="ToolMergePdfsName" xml:space="preserve">
+  <data name="ToolMergePdfs" xml:space="preserve">
     <value>Merge PDFs</value>
   </data>
-  <data name="ToolMergePdfsDescription" xml:space="preserve">
-    <value>Join several PDFs into one.</value>
-  </data>
-  <data name="ToolSplitPdfName" xml:space="preserve">
+  <data name="ToolSplitPdf" xml:space="preserve">
     <value>Split PDF</value>
   </data>
-  <data name="ToolSplitPdfDescription" xml:space="preserve">
-    <value>Turn one PDF into several.</value>
-  </data>
-  <data name="ToolEditPdfName" xml:space="preserve">
+  <data name="ToolEditPdf" xml:space="preserve">
     <value>Edit PDF</value>
   </data>
-  <data name="ToolEditPdfDescription" xml:space="preserve">
-    <value>Add text, sign, or move pages.</value>
-  </data>
-  <data name="ToolCompressPdfName" xml:space="preserve">
+  <data name="ToolCompressPdf" xml:space="preserve">
     <value>Compress PDF</value>
   </data>
-  <data name="ToolCompressPdfDescription" xml:space="preserve">
-    <value>Make a PDF smaller.</value>
+  <data name="ToolConvertMedia" xml:space="preserve">
+    <value>Convert media</value>
   </data>
-  <data name="ToolConvertMediaName" xml:space="preserve">
-    <value>Convert video or audio</value>
-  </data>
-  <data name="ToolConvertMediaDescription" xml:space="preserve">
-    <value>Change to a format that plays anywhere.</value>
-  </data>
-  <data name="ToolCompressVideoName" xml:space="preserve">
+  <data name="ToolCompressVideo" xml:space="preserve">
     <value>Compress video</value>
   </data>
-  <data name="ToolCompressVideoDescription" xml:space="preserve">
-    <value>Make a video smaller.</value>
+  <data name="ToolShrinkVideo" xml:space="preserve">
+    <value>Shrink video</value>
   </data>
-  <data name="ToolShrinkVideoName" xml:space="preserve">
-    <value>Shrink to a size</value>
-  </data>
-  <data name="ToolShrinkVideoDescription" xml:space="preserve">
-    <value>Get a video under a limit.</value>
-  </data>
-  <data name="ToolStorageViewName" xml:space="preserve">
+  <data name="ToolStorageView" xml:space="preserve">
     <value>Storage view</value>
   </data>
-  <data name="ToolStorageViewDescription" xml:space="preserve">
-    <value>See what's filling your PC.</value>
-  </data>
-  <data name="ToolFindDuplicatesName" xml:space="preserve">
+  <data name="ToolFindDuplicates" xml:space="preserve">
     <value>Find duplicates</value>
   </data>
-  <data name="ToolFindDuplicatesDescription" xml:space="preserve">
-    <value>See identical files and choose which to keep.</value>
-  </data>
-  <data name="ToolUninstallLeftoversName" xml:space="preserve">
+  <data name="ToolUninstallLeftovers" xml:space="preserve">
     <value>Uninstall leftovers</value>
   </data>
-  <data name="ToolUninstallLeftoversDescription" xml:space="preserve">
-    <value>Find folders that removed apps left behind.</value>
-  </data>
-  <data name="ToolMergeFoldersName" xml:space="preserve">
+  <data name="ToolMergeFolders" xml:space="preserve">
     <value>Merge folders</value>
   </data>
-  <data name="ToolMergeFoldersDescription" xml:space="preserve">
-    <value>Combine folders without losing files.</value>
-  </data>
-  <data name="ToolCheckDownloadName" xml:space="preserve">
+  <data name="ToolCheckDownload" xml:space="preserve">
     <value>Check a download</value>
-  </data>
-  <data name="ToolCheckDownloadDescription" xml:space="preserve">
-    <value>Make sure a file arrived intact.</value>
   </data>
 </root>

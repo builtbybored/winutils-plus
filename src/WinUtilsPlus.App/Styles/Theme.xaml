@@ -3,49 +3,52 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="FrameBrush" Color="#E9EEF6" />
+      <SolidColorBrush x:Key="PaneBrush" Color="#F5F7FB" />
       <SolidColorBrush x:Key="PageBrush" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="MenuBrush" Color="#F2F4F7" />
-      <SolidColorBrush x:Key="MenuHoverBrush" Color="#E6EAF0" />
-      <SolidColorBrush x:Key="MenuSelectedBrush" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="MenuSelectedTextBrush" Color="#1D4FC4" />
       <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
-      <SolidColorBrush x:Key="BadgeBrush" Color="#F2F4F7" />
-      <SolidColorBrush x:Key="LineBrush" Color="#CFD6DF" />
+      <SolidColorBrush x:Key="LineBrush" Color="#E0E6EF" />
+      <SolidColorBrush x:Key="DropLineBrush" Color="#8190A8" />
       <SolidColorBrush x:Key="TextBrush" Color="#16202B" />
       <SolidColorBrush x:Key="SecondaryTextBrush" Color="#4A5768" />
-      <SolidColorBrush x:Key="DropAreaBrush" Color="#1D4FC4" />
-      <SolidColorBrush x:Key="DropAreaHoverBrush" Color="#1843A8" />
-      <SolidColorBrush x:Key="DropAreaTextBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="AccentTextBrush" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#E4ECFA" />
+      <SolidColorBrush x:Key="AccentButtonBackground" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#1843A8" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#143A91" />
+      <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
-      <SolidColorBrush x:Key="PageBrush" Color="#0F182B" />
-      <SolidColorBrush x:Key="MenuBrush" Color="#0A1120" />
-      <SolidColorBrush x:Key="MenuHoverBrush" Color="#141F37" />
-      <SolidColorBrush x:Key="MenuSelectedBrush" Color="#1B2A4A" />
-      <SolidColorBrush x:Key="MenuSelectedTextBrush" Color="#8FB4FF" />
-      <SolidColorBrush x:Key="CardBrush" Color="#16223B" />
-      <SolidColorBrush x:Key="BadgeBrush" Color="#22314F" />
-      <SolidColorBrush x:Key="LineBrush" Color="#2C3C5E" />
+      <SolidColorBrush x:Key="FrameBrush" Color="#0A1120" />
+      <SolidColorBrush x:Key="PaneBrush" Color="#0E1729" />
+      <SolidColorBrush x:Key="PageBrush" Color="#121D33" />
+      <SolidColorBrush x:Key="CardBrush" Color="#17243E" />
+      <SolidColorBrush x:Key="LineBrush" Color="#24334F" />
+      <SolidColorBrush x:Key="DropLineBrush" Color="#6079A8" />
       <SolidColorBrush x:Key="TextBrush" Color="#E8EEF9" />
       <SolidColorBrush x:Key="SecondaryTextBrush" Color="#A9B7D0" />
-      <SolidColorBrush x:Key="DropAreaBrush" Color="#2450B5" />
-      <SolidColorBrush x:Key="DropAreaHoverBrush" Color="#2D5CC8" />
-      <SolidColorBrush x:Key="DropAreaTextBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="AccentTextBrush" Color="#8FB4FF" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#1B2B4D" />
+      <SolidColorBrush x:Key="AccentButtonBackground" Color="#2D5FD6" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#3768DE" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#2450B5" />
+      <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="HighContrast">
+      <SolidColorBrush x:Key="FrameBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="PaneBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="PageBrush" Color="{ThemeResource SystemColorWindowColor}" />
-      <SolidColorBrush x:Key="MenuBrush" Color="{ThemeResource SystemColorWindowColor}" />
-      <SolidColorBrush x:Key="MenuHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
-      <SolidColorBrush x:Key="MenuSelectedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-      <SolidColorBrush x:Key="MenuSelectedTextBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
       <SolidColorBrush x:Key="CardBrush" Color="{ThemeResource SystemColorWindowColor}" />
-      <SolidColorBrush x:Key="BadgeBrush" Color="{ThemeResource SystemColorWindowColor}" />
       <SolidColorBrush x:Key="LineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="DropLineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="TextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="SecondaryTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-      <SolidColorBrush x:Key="DropAreaBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-      <SolidColorBrush x:Key="DropAreaHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-      <SolidColorBrush x:Key="DropAreaTextBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+      <SolidColorBrush x:Key="AccentTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>
