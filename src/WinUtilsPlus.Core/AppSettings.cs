@@ -30,6 +30,8 @@ public sealed record AppSettings
     public bool GroupResults { get; init; } = true;
 
     public bool OpenWhenDone { get; init; } = true;
+
+    public bool ShowInRightClickMenu { get; init; } = true;
 }
 
 /// <summary>Keeps the settings in a small file on this PC.</summary>
