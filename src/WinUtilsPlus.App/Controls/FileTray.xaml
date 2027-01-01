@@ -81,25 +81,41 @@
           <ItemsRepeater.ItemTemplate>
             <DataTemplate x:DataType="core:SelectedFile">
               <Grid
-                MinHeight="52"
-                Padding="20,0,8,0"
-                Background="Transparent"
-                ColumnSpacing="14"
-                ToolTipService.ToolTip="{x:Bind FullPath}">
+                MinHeight="60"
+                Padding="12,0,8,0"
+                ColumnSpacing="4">
                 <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto" />
                   <ColumnDefinition Width="*" />
                   <ColumnDefinition Width="Auto" />
-                  <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <FontIcon Glyph="{x:Bind controls:FileTray.GlyphFor(Kind)}" Style="{StaticResource AccentIcon}" />
-                <TextBlock Grid.Column="1" Style="{StaticResource BodyText}" Text="{x:Bind Name}" />
-                <TextBlock
-                  Grid.Column="2"
-                  Style="{StaticResource SecondaryText}"
-                  Text="{x:Bind controls:FileTray.DetailFor(Size, Kind)}" />
+                <ContentControl
+                  Padding="8,6"
+                  HorizontalContentAlignment="Stretch"
+                  AutomationProperties.HelpText="{x:Bind FullPath}"
+                  AutomationProperties.Name="{x:Bind Name}"
+                  IsTabStop="True"
+                  UseSystemFocusVisuals="True">
+                  <ToolTipService.ToolTip>
+                    <ToolTip Style="{StaticResource DetailsToolTip}">
+                      <controls:FileDetailsCard File="{x:Bind}" />
+                    </ToolTip>
+                  </ToolTipService.ToolTip>
+                  <Grid Background="Transparent" ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:FileThumbnail File="{x:Bind}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyText}" Text="{x:Bind Name}" />
+                    <TextBlock
+                      Grid.Column="2"
+                      Style="{StaticResource SecondaryText}"
+                      Text="{x:Bind controls:FileTray.DetailFor(Size, Kind)}" />
+                  </Grid>
+                </ContentControl>
                 <Button
-                  Grid.Column="3"
+                  Grid.Column="1"
                   AutomationProperties.Name="{x:Bind controls:FileTray.RemoveNameFor(Name)}"
                   Click="OnRemove"
                   Style="{StaticResource QuietButton}"

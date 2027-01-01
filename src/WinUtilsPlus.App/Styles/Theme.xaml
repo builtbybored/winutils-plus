@@ -4,7 +4,7 @@
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="FrameBrush" Color="#E9EEF6" />
-      <SolidColorBrush x:Key="PaneBrush" Color="#F5F7FB" />
+      <SolidColorBrush x:Key="PaneBrush" Color="#F0F3F9" />
       <SolidColorBrush x:Key="PageBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="LineBrush" Color="#E0E6EF" />
@@ -19,6 +19,14 @@
       <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
       <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
       <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#E3E9F3" />
+      <SolidColorBrush x:Key="ListViewItemForegroundSelected" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPointerOverBrush" Color="#1D4FC4" />
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPressedBrush" Color="#1D4FC4" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
       <SolidColorBrush x:Key="FrameBrush" Color="#0A1120" />
@@ -37,6 +45,14 @@
       <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
       <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
       <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#1B2B4D" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#1B2B4D" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#1B2B4D" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#162340" />
+      <SolidColorBrush x:Key="ListViewItemForegroundSelected" Color="#8FB4FF" />
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#8FB4FF" />
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPointerOverBrush" Color="#8FB4FF" />
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPressedBrush" Color="#8FB4FF" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="HighContrast">
       <SolidColorBrush x:Key="FrameBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -49,6 +65,14 @@
       <SolidColorBrush x:Key="SecondaryTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="AccentTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
       <SolidColorBrush x:Key="AccentSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="ListViewItemForegroundSelected" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPointerOverBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPressedBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

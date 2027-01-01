@@ -58,10 +58,6 @@
         MinWidth="80"
         Padding="4,8"
         SelectionChanged="OnSectionChanged">
-        <ListView.Resources>
-          <StaticResource x:Key="ListViewItemForegroundSelected" ResourceKey="AccentTextBrush" />
-          <StaticResource x:Key="ListViewItemSelectionIndicatorBrush" ResourceKey="AccentTextBrush" />
-        </ListView.Resources>
         <ListView.ItemContainerStyle>
           <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
             <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -114,11 +110,6 @@
               Grid.Row="1"
               Padding="8,10"
               SelectionChanged="OnToolChanged">
-              <ListView.Resources>
-                <StaticResource x:Key="ListViewItemBackgroundSelected" ResourceKey="AccentSoftBrush" />
-                <StaticResource x:Key="ListViewItemBackgroundSelectedPointerOver" ResourceKey="AccentSoftBrush" />
-                <StaticResource x:Key="ListViewItemSelectionIndicatorBrush" ResourceKey="AccentTextBrush" />
-              </ListView.Resources>
               <ListView.ItemContainerStyle>
                 <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
                   <Setter Property="HorizontalContentAlignment" Value="Stretch" />

@@ -141,4 +141,28 @@
   <data name="ToolCheckDownload" xml:space="preserve">
     <value>Check a download</value>
   </data>
+  <data name="DetailType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="DetailSize" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="DetailDimensions" xml:space="preserve">
+    <value>Dimensions</value>
+  </data>
+  <data name="DetailLength" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="DetailTaken" xml:space="preserve">
+    <value>Taken</value>
+  </data>
+  <data name="DetailCamera" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="DetailModified" xml:space="preserve">
+    <value>Modified</value>
+  </data>
+  <data name="DetailFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
 </root>
