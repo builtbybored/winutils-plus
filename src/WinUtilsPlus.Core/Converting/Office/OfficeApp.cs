@@ -16,8 +16,13 @@ namespace WinUtilsPlus.Core.Converting.Office;
 internal sealed partial class OfficeApp(string name, string process, string window, Func<dynamic, dynamic> list)
 {
     private const int NoMacros = 3;
+    private const uint CloseWindow = 0x0010;
     private static readonly TimeSpan TimeToClose = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan TimeToNextFile = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan TimeBetweenLooks = TimeSpan.FromSeconds(1);
+
+    /// <summary>The kinds of window Office asks questions in.</summary>
+    private static readonly string[] Questions = ["NUIDialog", "#32770"];
 
     private readonly Lock _gate = new();
     private readonly BlockingCollection<Request> _requests = [];
@@ -89,6 +94,7 @@ internal sealed partial class OfficeApp(string name, string process, string wind
             {
                 session ??= Open();
                 using CancellationTokenRegistration stop = request.Cancel.Register(() => Stop(session.Ours));
+                using Timer look = new(_ => Decline(session.Ours), null, TimeBetweenLooks, TimeBetweenLooks);
                 request.Work(session.App);
             }
             catch (Exception error)
@@ -192,6 +198,30 @@ internal sealed partial class OfficeApp(string name, string process, string wind
         }
     }
 
+    /// <summary>
+    /// Some questions come up even with alerts off, such as whether a file may fetch data from elsewhere. Nobody can
+    /// see them, so Office would wait forever. Closing one means no.
+    /// </summary>
+    private void Decline(Process? ours)
+    {
+        if (ours is null || ShowsFiles(ours.Id))
+        {
+            return;
+        }
+
+        foreach (string kind in Questions)
+        {
+            for (nint found = FindWindowEx(0, 0, kind, null); found != 0; found = FindWindowEx(0, found, kind, null))
+            {
+                _ = GetWindowThreadProcessId(found, out int owner);
+                if (owner == ours.Id && IsWindowVisible(found) != 0)
+                {
+                    _ = PostMessage(found, CloseWindow, 0, 0);
+                }
+            }
+        }
+    }
+
     /// <summary>Whether the person can see it, which means that they are using it.</summary>
     private bool ShowsFiles(int id)
     {
@@ -218,6 +248,9 @@ internal sealed partial class OfficeApp(string name, string process, string wind
 
     [LibraryImport("user32.dll")]
     private static partial int IsWindowVisible(nint window);
+
+    [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
+    private static partial int PostMessage(nint window, uint message, nint first, nint second);
 
     private sealed class Request(Action<dynamic> work, CancellationToken cancel)
     {
