@@ -1,0 +1,39 @@
+# Build output
+bin/
+obj/
+out/
+artifacts/
+AppPackages/
+BundleArtifacts/
+TestResults/
+*.binlog
+
+# Visual Studio and VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# C++
+x64/
+ARM64/
+Debug/
+Release/
+*.pdb
+*.ilk
+
+# Packages and signing. Never commit certificates.
+*.nupkg
+*.msix
+*.appx
+*.pfx
+*.snk
+
+# Secrets and personal settings
+.env
+.env.*
+
+# System files
+Thumbs.db
+Desktop.ini
+.DS_Store
