@@ -5,42 +5,45 @@
   xmlns:controls="using:WinUtilsPlus.App.Controls"
   xmlns:tools="using:WinUtilsPlus.App.Tools">
   <ScrollViewer>
-    <StackPanel MaxWidth="1040" Padding="40,32,40,40">
-      <TextBlock x:Uid="HomeTitle" Style="{StaticResource PageTitle}" />
-      <controls:FileTray Margin="0,24,0,0" />
-      <TextBlock x:Uid="PopularTitle" Margin="0,36,0,14" Style="{StaticResource SectionTitle}" />
-      <ItemsControl x:Name="Tiles" IsTabStop="False">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <controls:CardPanel />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="tools:ToolInfo">
-            <Button
-              AutomationProperties.Name="{x:Bind AccessibleName}"
-              Click="OnOpenTool"
-              Style="{StaticResource ToolTile}"
-              Tag="{x:Bind}">
-              <Grid ColumnSpacing="14">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="Auto" />
-                  <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource IconTile}">
-                  <FontIcon Glyph="{x:Bind Glyph}" Style="{StaticResource AccentIcon}" />
-                </Border>
-                <TextBlock
-                  Grid.Column="1"
-                  FontWeight="SemiBold"
-                  Style="{StaticResource BodyText}"
-                  Text="{x:Bind DisplayName}"
-                  TextWrapping="Wrap" />
-              </Grid>
-            </Button>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </StackPanel>
+    <!-- The grid keeps the page centered when the window is wider than the content may be. -->
+    <Grid>
+      <StackPanel MaxWidth="1040" Padding="40,32,40,40">
+        <TextBlock x:Uid="HomeTitle" Style="{StaticResource PageTitle}" />
+        <controls:FileTray Margin="0,24,0,0" />
+        <TextBlock x:Uid="PopularTitle" Margin="0,36,0,14" Style="{StaticResource SectionTitle}" />
+        <ItemsControl x:Name="Tiles" IsTabStop="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <controls:CardPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="tools:ToolInfo">
+              <Button
+                AutomationProperties.Name="{x:Bind AccessibleName}"
+                Click="OnOpenTool"
+                Style="{StaticResource ToolTile}"
+                Tag="{x:Bind}">
+                <Grid ColumnSpacing="14">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource IconTile}">
+                    <FontIcon Glyph="{x:Bind Glyph}" Style="{StaticResource AccentIcon}" />
+                  </Border>
+                  <TextBlock
+                    Grid.Column="1"
+                    FontWeight="SemiBold"
+                    Style="{StaticResource BodyText}"
+                    Text="{x:Bind DisplayName}"
+                    TextWrapping="Wrap" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Grid>
   </ScrollViewer>
 </Page>

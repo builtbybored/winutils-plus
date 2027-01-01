@@ -66,6 +66,7 @@
     <Setter Property="FontSize" Value="14" />
     <Setter Property="MinWidth" Value="62" />
     <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="12,0" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="UseSystemFocusVisuals" Value="True" />
     <Setter Property="Template">
